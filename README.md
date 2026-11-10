@@ -1,176 +1,194 @@
-# Developer Passport
+::: {align="center"}
+# 🪪 Developer Passport
 
-A developer identity and proof-of-work platform. Developers sign in, add their coding platforms, and get one public profile where every number shows its **source**, its **sync date** and a **trust label**. The profile is readable by people (rich UI) and by machines (server-rendered HTML, JSON-LD, plain-text screener view, JSON).
+### Your developer journey. One link. Every platform.
 
-> Status: **early MVP / local testing build.** It runs and is tested, but it is not production-ready. See [What is not done](#what-is-not-done).
+Bring your coding profiles, technical achievements, projects, and
+developer communities together in one shareable profile --- while
+keeping every platform independent.
 
-## Quick start (Windows PowerShell)
+[![GitHub](https://img.shields.io/badge/GitHub-Abhishek--19R-181717?style=for-the-badge&logo=github)](https://github.com/Abhishek-19R)
+[![Status](https://img.shields.io/badge/Status-In%20Development-orange?style=for-the-badge)](#-project-status)
+[![Contributions](https://img.shields.io/badge/Contributions-Welcome-brightgreen?style=for-the-badge)](#-contributing)
 
-Requires **Node.js 22 or newer** (built and tested with Node 22; the author runs Node 24.18.0 / npm 12.0.1).
+**[Explore the repository](https://github.com/Abhishek-19R/Dev-Passport)
+· [Report a bug](https://github.com/Abhishek-19R/Dev-Passport/issues) ·
+[Request a
+feature](https://github.com/Abhishek-19R/Dev-Passport/issues)**
+:::✨ The idea
+A developer's work rarely lives in one place.
 
-```powershell
-cd C:\Projects\developer-passport
-npm install
-npx auth secret             # writes AUTH_SECRET into .env.local
+GitHub holds repositories and contributions. Competitive programming
+platforms hold contest histories and problem-solving records. Learning
+platforms, hackathons, communities, and freelance websites each tell
+another part of the story.
+
+Developer Passport gives those separate profiles one home.
+
+Instead of replacing individual platforms with a single score, it
+presents each platform in its own section --- so visitors can explore
+the original work and context.
+🎯 What makes it different?
+  Typical profile aggregator          Developer Passport's direction
+  Combines everything into one score  Keeps every platform independently
+visible
+
+  Supports only predefined platforms  Allows custom platforms, even
+without an integration
+
+  Shows numbers without enough        Makes data source and freshness
+context                             visible
+
+  Treats fetched data as proof of     Separates data fetching from
+ownership                           account verification
+Focuses only on coding statistics   Makes room for a developer's wider
+technical footprint
+🚀 Product highlights
+- One shareable profile --- a single public URL for your developer
+  presence.
+- Independent platform sections --- GitHub, competitive
+  programming, learning platforms, communities, and more each retain
+  their own identity.
+- Platform-specific data --- show metrics and achievements
+  relevant to the source platform when reliable data access is
+  available.
+- Custom platforms --- add a platform with its name, username, and
+  profile URL even when no dedicated integration exists.
+- Transparent data status --- distinguish fetched, stale,
+  self-reported, link-only, and verified information.
+- Privacy controls --- choose what appears on the public Passport.
+The project is actively evolving. The features and integrations
+available in a particular checkout may differ from the product
+direction described here. See Project status.
+
+🧩 How it works
+::: {align="center"}
+``` text
+Developer accounts & links
+          │
+          ▼
+  Platform-specific adapters ─── Custom platform entries
+          │                               │
+          ▼                               ▼
+  Fetch permitted public data       Store profile link
+          │                               │
+          └──────────────┬────────────────┘
+                         ▼
+               Developer Passport
+                         │
+              ┌──────────┴──────────┐
+              ▼                     ▼
+        Public profile        Structured profile data
+          /u/username          JSON representation
 ```
+:::Each integration is responsible for its own platform's data. A platform
+that has no adapter can still be listed as a custom or link-only entry.
+🔐 Trust & data principles
+Developer Passport is designed around a few non-negotiable principles:
+- No fabricated metrics. If data cannot be fetched, the profile
+  should say so.
+- Fetching is not verification. Reading a public profile does not
+  prove that the Passport owner controls that account.
+- Platform context matters. Metrics remain associated with the
+  platform that produced them; no artificial global developer score.
+- Respect platform rules. Integrations should use documented or
+  otherwise permitted access methods and respect rate limits.
+- Privacy by default. Public visibility should be an explicit user
+  choice.
+- Protect credentials. Never commit secrets, OAuth credentials,
+  access tokens, or private keys.
+🖥️ Screenshots
+Screenshots of the current dashboard and public profile will be added
+here as the interface stabilizes.
 
-Add this line to `.env.local` for local testing without Google:
+<!-- Add screenshots to docs/screenshots/ and uncomment:
+<div align="center">
+  <img src="docs/screenshots/dashboard.png" alt="Developer Passport dashboard" width="48%">
+  <img src="docs/screenshots/public-profile.png" alt="Developer Passport public profile" width="48%">
+</div>
+-->
+🛠️ Tech stack
+The repository's manifests and implementation are the source of truth
+for the current stack. The project currently includes a
+TypeScript/JavaScript application and supporting data, authentication,
+and test code.
+<!-- Add technology badges here only after confirming the current stack from package.json and the source tree. -->
+⚡ Run locally
+Prerequisites
+- Git
+- Node.js version supported by the repository
+- npm version supported by the repository
+Check package.json, .nvmrc, .npmrc, and the CI workflow for the
+exact supported versions.
+1. Clone the repository
+git clone https://github.com/Abhishek-19R/Dev-Passport.git
+cd Dev-Passport
+2. Install dependencies
+npm ci
+3. Configure environment variables
+On Windows PowerShell:
+Copy-Item .env.example .env
+Fill in the required local values described in the project
+documentation. Keep real credentials in .env and never commit that
+file.
+4. Start the app
+Inspect the available scripts:
+npm run
+Use the development or demo script documented by the current repository.
+For example, if demo is available:
+npm run demo
+Open the local URL printed in the terminal.
+5. Run checks
+npm run verify
+Run any additional test or smoke-test commands documented in the
+repository before submitting changes.
+📁 Project structure
+The exact structure may evolve. Key areas currently include:
+app/          Application routes and UI
+data/         Data and persistence-related code
+db/           Database-related code
+docs/         Architecture, setup, and security documentation
+scripts/      Development and maintenance scripts
+src/          Shared logic and platform adapters
+tests/        Automated tests
+🗺️ Project status
+Developer Passport is under active development.
 
-```
-ENABLE_DEV_LOGIN=true
-```
+Current work is focused on:
+- A clear profile creation and editing experience
+- A public, shareable Passport
+- Independent sections for supported and custom platforms
+- Platform-specific data fetching and refresh
+- Clear data provenance, freshness, and verification states
+- Reliable setup and contribution workflows
+Important: A platform appearing in the product vision does not mean
+its integration is already implemented. Check the source code,
+documentation, and current issues for the actual status of each
+integration.
+🤝 Contributing
+Contributions, bug reports, and thoughtful feature suggestions are
+welcome.
+1. Check existing issues before opening a new one.
+2. Read the relevant documentation in docs/.
+3. Keep platform integrations isolated and specific to their source
+   platform.
+4. Do not invent metrics or claim account verification without a real
+   verification mechanism.
+5. Add or update tests for behavior changes.
+6. Run the repository's verification commands.
+7. Never commit secrets, tokens, or private user data.
+For a new platform, a link-only/custom entry should remain possible even
+without an adapter. If you add an adapter, document its data source,
+permissions, rate limits, refresh behavior, and fallback behavior.
+📜 License
+A license has not yet been confirmed in this README. Check the
+repository for a LICENSE file before reusing, modifying, or
+redistributing this project. If the project is intended to be open
+source, add a suitable license.
+::: {align="center"}
+### Built to make every part of your developer journey easier to explore.
 
-```powershell
-npm run dev                 # http://localhost:3000
-npm test                    # 27 tests
-npm run typecheck
-```
+**One developer. Many platforms. One Passport.**
 
-Then open `http://localhost:3000/login` and use **Dev sign in** with any email.
-
-### Google login (optional)
-
-1. Google Cloud Console: create a project, then APIs and Services, OAuth consent screen (External). Add your own Google account as a test user.
-2. Credentials, Create credentials, OAuth client ID, Web application. Authorized redirect URI: `http://localhost:3000/api/auth/callback/google`
-3. Put the values in `.env.local`:
-   ```
-   AUTH_GOOGLE_ID=...
-   AUTH_GOOGLE_SECRET=...
-   ```
-4. Restart `npm run dev`.
-
-Setup was based on blog and skill pages that describe Auth.js v5 (`next-auth@beta`), not verified against the official docs. If it errors, check https://authjs.dev.
-
-### Try a platform adapter from the command line
-
-```powershell
-npx tsx scripts/try.ts codeforces tourist
-npx tsx scripts/try.ts leetcode SOME_PUBLIC_USERNAME
-npx tsx scripts/try.ts leetcode YOUR_USERNAME dp-0123456789   # also tests the ownership-code check
-```
-
-`npx` downloads `tsx` on first use.
-
-## What you can do today
-
-1. Sign in (dev login or Google) and open `/dashboard`.
-2. Add a platform: GitHub and Codeforces (live fetch), LeetCode (live fetch, needs `ENABLE_LEETCODE=true`), HackerRank (you type the solved count).
-3. Tick **Make my profile public**, then open `/u/<your-username>`.
-4. Open `/u/<your-username>/ats` for the plain-text screener view.
-
-A built-in demo profile lives at `/u/asha-rao` (the name is reserved).
-
-## Routes
-
-| Route | Purpose |
-|---|---|
-| `/` | Landing page |
-| `/login` | Google login, plus dev login when enabled |
-| `/dashboard` | Signed-in only: publish toggle, add/remove platforms |
-| `/u/[username]` | Public profile (server-rendered, JSON-LD, canonical URL) |
-| `/u/[username]/ats` | Plain text for resume screeners and AI agents |
-| `/u/[username]/profile.json` | JSON version |
-| `/robots.txt`, `/sitemap.xml` | Crawler support (sitemap lists only the demo profile for now) |
-
-Private profiles return 404, identical to profiles that do not exist.
-
-## Trust labels
-
-Every stat carries one of four labels. This is the core product idea.
-
-| Tier | Meaning |
-|---|---|
-| `verified` | Official API or login, and ownership of the account proven |
-| `public_unofficial` | Public data from an unofficial source |
-| `self_reported` | Typed by the user, or fetched for a handle whose ownership is not proven |
-| `link_only` | We only link to the original profile |
-
-**Current behavior:** no ownership proof is wired into the dashboard yet, so every added platform is capped at `self_reported` (`src/integrations/trust.ts`). `verified` appears only in demo data.
-
-## Platform status
-
-| Platform | Source | Status |
-|---|---|---|
-| GitHub | Official REST API (`api.github.com/users/{name}`) | Adapter done. Ownership proof needs GitHub login (deferred) |
-| Codeforces | Official API (`user.info`, `user.status`) | Adapter done. Ownership proof not built |
-| LeetCode | **Unofficial** GraphQL at `https://leetcode.com/graphql` | Adapter done, **off by default** (`ENABLE_LEETCODE=true`). Ownership via a one-time code in the display name (assumption, untested) |
-| HackerRank | No confirmed source for solved counts | Self-reported only |
-| Kaggle, CodeChef, freelancing sites | Not researched | Not started |
-
-Details and caveats: `docs/integrations.md`. Read each platform's terms before enabling anything unofficial in production. No rate limits or usage terms were found for LeetCode or HackerRank.
-
-## Environment variables
-
-See `.env.example`.
-
-| Variable | Purpose |
-|---|---|
-| `AUTH_SECRET` | Required. Generate with `npx auth secret` |
-| `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` | Google login |
-| `ENABLE_DEV_LOGIN` | `true` enables dev login. Ignored when `NODE_ENV=production` |
-| `ENABLE_GITHUB`, `ENABLE_CODEFORCES` | Kill switches (default on) |
-| `ENABLE_LEETCODE` | Default off. Must be `true` to enable |
-| `SITE_URL` | Base URL used in canonical links, JSON-LD and sitemap |
-| `DP_STORE_PATH` | Optional path for the dev JSON store |
-| `DATABASE_URL`, `GITHUB_CLIENT_*`, `TOKEN_ENCRYPTION_KEY` | Reserved for the Postgres and GitHub OAuth work, not used yet |
-
-Never commit `.env` or `.env.local`.
-
-## Project layout
-
-```
-app/                  Next.js App Router: pages, route handlers, server actions
-auth.ts               Auth.js config (Google, gated dev login, session helper)
-src/domain/           Core types: TrustTier, SyncResult, PlatformStats
-src/integrations/     Platform adapters, registry, sync, ownership, rate limiter, trust cap
-src/profile/          Profile model, demo data, rendering helpers, profile loading
-src/store/            DEV-ONLY JSON store (replace with Postgres)
-db/migrations/        0001_init.sql (Postgres schema, not wired in yet)
-scripts/try.ts        CLI to test an adapter against a real username
-tests/                Vitest tests
-docs/integrations.md  Per-platform research notes
-ARCHITECTURE.md       Design decisions and data flow
-```
-
-## Tech stack
-
-Next.js (App Router) + React, TypeScript 7, Auth.js v5 (`next-auth@beta`), Vitest 5. Planned: Postgres.
-
-## What is not done
-
-Priority order for whoever continues:
-
-1. **Ownership verification**, so `verified` can be earned: LeetCode code check wired to the dashboard, Codeforces (display-name code, same idea), GitHub login.
-2. **Postgres** replacing `src/store/store.ts` (schema is in `db/migrations/0001_init.sql`). Add a migration runner and a repository interface.
-3. **Re-sync**: refresh button, scheduled background sync, stale-data display on profiles.
-4. **Security hardening**: CSP and security headers, durable rate limiting (current limiter is in memory), audit log, account deletion, a reviewed threat model.
-5. **PDF export** (plain-text PDF, one column, full printed URLs) and a "screener view" checker tool.
-6. **Profile editing** (headline, bio, projects, skills, experience) and per-platform visibility control.
-7. **More platforms**: Kaggle, CodeChef, freelancing profile links.
-8. **Spec documents** that were planned but not written: PRD, Architecture Decision Record, full integration research, AI/ATS accessibility specification, security threat model.
-9. Automated tests for the SSR and structured-data properties of public pages (currently only unit tests on the rendering helpers).
-
-## Known assumptions and unverified items
-
-- Handle regexes for LeetCode and HackerRank are guesses.
-- LeetCode display name being publicly queryable (needed for the ownership check) is unconfirmed.
-- Codeforces API rate limits and terms were not checked.
-- Not tested on Node 24 / npm 12 in the build environment (tested on Node 22).
-- Auth.js setup came from secondary sources.
-
-## Product principles (condensed from the original brief)
-
-- Verification and evidence are central: record source, verification state and sync time for every stat.
-- Prefer official APIs and OAuth. Never request or store third-party passwords.
-- Platform integrations go through the adapter interface, never tied to the core model.
-- Imported external data is untrusted: validate, sanitize, rate-limit, authorize.
-- Public profiles must be human-friendly and machine-readable. Never claim an ATS or AI tool will definitely read a page.
-- Users control what is public. Never expose tokens, internal IDs or private data.
-- No opaque or discriminatory candidate rankings.
-- Do not weaken security or tests to make a feature pass. Do not guess about platform policies. Research and say what is uncertain.
-
-## Continuing with an AI assistant
-
-Paste `README.md` and `ARCHITECTURE.md` first, then ask for one item from the list above. Suggested opener:
-
-> Read README.md and ARCHITECTURE.md. Follow the product principles. Implement item 1 (ownership verification for LeetCode) incrementally: state assumptions, write tests, and do not label anything `verified` unless ownership is proven.
+⭐ If you find the idea useful, consider starring the repository.
+:::
