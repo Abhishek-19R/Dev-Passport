@@ -1,4 +1,3 @@
-::: {align="center"}
 # 🪪 Developer Passport
 
 ### Your developer journey. One link. Every platform.
