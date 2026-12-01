@@ -24,38 +24,10 @@ export function toProfile(u: UserRecord): Profile {
         };
       }
 
-      // Automatically construct highlights for real platforms
+      // Keep only genuine custom highlights (avoid duplicating metrics/difficulty/languages already shown on cards)
       const languages = c.languages || c.result.stats?.languages;
       const badges = c.badges || c.result.stats?.badges;
       const highlights: string[] = c.highlights ? [...c.highlights] : [];
-
-      if (lower.includes("github")) {
-        if (metrics.publicRepos !== undefined) highlights.push(`${metrics.publicRepos} Public Repositories`);
-        if (metrics.followers !== undefined) highlights.push(`${metrics.followers} Followers`);
-        if (metrics.stars !== undefined && metrics.stars > 0) highlights.push(`${metrics.stars} Total Stars`);
-      } else if (lower.includes("leetcode")) {
-        if (difficultyBreakdown && difficultyBreakdown.hard > 0) {
-          highlights.push(`${difficultyBreakdown.hard} Hard algorithms solved`);
-        }
-        if (metrics.problemsSolved !== undefined) {
-          highlights.push(`${metrics.problemsSolved} total problems accepted`);
-        }
-      } else if (lower.includes("codeforces")) {
-        if (metrics.rating !== undefined) highlights.push(`Current Rating: ${metrics.rating}`);
-        if (metrics.maxRating !== undefined) highlights.push(`Max Rating: ${metrics.maxRating}`);
-        if (metrics.problemsSolved !== undefined) highlights.push(`${metrics.problemsSolved} problems solved`);
-      } else if (lower.includes("hackerrank")) {
-        if (badges && badges.length > 0) {
-          for (const b of badges) {
-            highlights.push(`5★ Gold Badge: ${b.name}`);
-          }
-        }
-      }
-
-      if (languages && languages.length > 0 && !highlights.some((h) => h.startsWith("Top Language:"))) {
-        const top = languages[0];
-        highlights.unshift(`Top Language: ${top.name}${top.solved ? ` (${top.solved} solved)` : ""}`);
-      }
 
       return {
         platform: c.displayName,

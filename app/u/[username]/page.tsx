@@ -50,26 +50,11 @@ export default async function ProfilePage({ params, searchParams }: Props) {
         <Link className="brand" href="/">
           <i>DP</i>Developer Passport
         </Link>
-        <div style={{ display: "flex", gap: ".6rem", alignItems: "center" }}>
-          <Link
-            className="btn alt"
-            href={`/u/${p.username}?view=recruiter`}
-            style={{ fontSize: ".85rem", padding: ".5rem .85rem" }}
-          >
-            ⚡ Recruiter Mode
-          </Link>
-          <Link
-            className="btn alt"
-            href={`/u/${p.username}/ats`}
-            style={{ fontSize: ".85rem", padding: ".5rem .85rem" }}
-          >
+        <div style={{ display: "flex", gap: ".55rem", alignItems: "center" }}>
+          <Link className="btn alt" href={`/u/${p.username}/ats`}>
             Plain-text ATS
           </Link>
-          <Link
-            className="btn"
-            href="/login"
-            style={{ fontSize: ".85rem", padding: ".5rem .85rem" }}
-          >
+          <Link className="btn" href="/login">
             Sign in
           </Link>
         </div>

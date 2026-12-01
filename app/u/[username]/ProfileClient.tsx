@@ -1,30 +1,35 @@
 "use client";
 
 import React, { useState } from "react";
-import type { Profile, PlatformEntry } from "../../../src/profile/demo";
+import type { Profile } from "../../../src/profile/demo";
 import { TIER_LABEL, describeMetrics, resumeLine, summarize } from "../../../src/profile/render";
 
 interface Props {
   profile: Profile;
   baseUrl: string;
   initials: string;
-  mrz: string;
+  mrz?: string;
   initialRecruiterMode?: boolean;
 }
 
-export function ProfileClient({ profile, baseUrl, initials, mrz, initialRecruiterMode = false }: Props) {
+function formatDate(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+}
+
+export function ProfileClient({ profile, baseUrl, initials, initialRecruiterMode = false }: Props) {
   const [showRecruiterScan, setShowRecruiterScan] = useState(initialRecruiterMode);
   const [activeTab, setActiveTab] = useState<"all" | "dsa" | "oss" | "client">("all");
   const [snippetTab, setSnippetTab] = useState<"latex" | "markdown" | "text">("latex");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const summary = summarize(profile);
+  const totalSolved = summary.verifiedSolved + summary.otherSolved;
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage(null);
-    }, 2800);
+    setTimeout(() => setToastMessage(null), 2600);
   };
 
   const copyToClipboard = async (text: string, label: string) => {
@@ -39,13 +44,12 @@ export function ProfileClient({ profile, baseUrl, initials, mrz, initialRecruite
         document.execCommand("copy");
         document.body.removeChild(textarea);
       }
-      showToast(`${label} copied to clipboard!`);
+      showToast(`${label} copied to clipboard`);
     } catch {
       showToast("Failed to copy. Please copy manually.");
     }
   };
 
-  // Categorization helpers
   const getCategory = (pName: string): "dsa" | "oss" | "client" | "other" => {
     const lower = pName.toLowerCase();
     if (lower.includes("leetcode") || lower.includes("codeforces") || lower.includes("hackerrank") || lower.includes("codechef")) {
@@ -65,100 +69,26 @@ export function ProfileClient({ profile, baseUrl, initials, mrz, initialRecruite
     return getCategory(p.platform) === activeTab;
   });
 
-  // Build dynamic KPI cards based on actual platform data
-  interface KpiCard { label: string; stampClass: string; stampText: string; value: string; subtitle: string; foot?: string; progressPercent?: number; }
-  const kpiCards: KpiCard[] = [];
-
-  // 1. DSA / Algorithms card — always show if any problems are solved
-  const totalSolved = summary.verifiedSolved + summary.otherSolved;
-  if (totalSolved > 0) {
-    const foot = summary.otherSolved > 0
-      ? `${summary.verifiedSolved > 0 ? `${summary.verifiedSolved} verified + ` : ""}${summary.otherSolved} self-reported`
-      : "Verified via Official APIs";
-    kpiCards.push({
-      label: "ALGORITHMS & DSA",
-      stampClass: summary.verifiedSolved > 0 ? "verified" : "self_reported",
-      stampText: summary.verifiedSolved > 0 ? "VERIFIED" : "SELF-REPORTED",
-      value: `${totalSolved}+`,
-      subtitle: "Problems Solved Across Platforms",
-      foot,
-    });
-  }
-
-  // 2. Open Source card — if GitHub connected
   const ghPlatform = profile.platforms.find((p) => p.platform.toLowerCase().includes("github"));
-  if (ghPlatform) {
-    const repos = ghPlatform.metrics.publicRepos;
-    const followers = ghPlatform.metrics.followers;
-    kpiCards.push({
-      label: "OPEN SOURCE & CODE",
-      stampClass: ghPlatform.tier,
-      stampText: ghPlatform.tier === "verified" ? "VERIFIED" : "SELF-REPORTED",
-      value: repos !== undefined ? `${repos}` : "—",
-      subtitle: `Public Repositories${followers !== undefined ? ` · ${followers} Followers` : ""}`,
-      foot: `Synced from GitHub @${ghPlatform.handle}`,
-    });
-  }
-
-  // 3. Competition rating card — if Codeforces connected
   const cfPlatform = profile.platforms.find((p) => p.platform.toLowerCase().includes("codeforces"));
-  if (cfPlatform && cfPlatform.metrics.rating !== undefined) {
-    kpiCards.push({
-      label: "COMPETITIVE RATING",
-      stampClass: cfPlatform.tier,
-      stampText: cfPlatform.tier === "verified" ? "VERIFIED" : "SELF-REPORTED",
-      value: `${cfPlatform.metrics.rating}`,
-      subtitle: `Codeforces Rating${cfPlatform.metrics.maxRating ? ` · Max ${cfPlatform.metrics.maxRating}` : ""}`,
-      foot: `${cfPlatform.metrics.problemsSolved ?? 0} problems solved`,
-    });
-  }
 
-  // 4. Freelance/client card — if Upwork etc. connected
-  const clientPlatform = profile.platforms.find((p) => getCategory(p.platform) === "client");
-  if (clientPlatform) {
-    const firstHighlight = clientPlatform.highlights?.[0] ?? "Profile Connected";
-    kpiCards.push({
-      label: "CLIENT & FREELANCE",
-      stampClass: clientPlatform.tier,
-      stampText: TIER_LABEL[clientPlatform.tier].toUpperCase().replace(/\s.*/, ""),
-      value: clientPlatform.badges?.[0] ? `${clientPlatform.badges[0].stars}/${clientPlatform.badges[0].maxStars}` : "✓",
-      subtitle: clientPlatform.platform,
-      foot: firstHighlight,
-    });
-  }
-
-  // 5. Trust / Integrity meter — always show
-  kpiCards.push({
-    label: "INTEGRITY METER",
-    stampClass: "verified",
-    stampText: "TRUST",
-    value: `${summary.verifiedCount} / ${summary.total}`,
-    subtitle: "Platforms Proven & Synced",
-    progressPercent: Math.round((summary.verifiedCount / Math.max(1, summary.total)) * 100),
-  });
-
-  // Build recruiter summary based on actual data
-  const coreStack = Array.from(new Set(
-    profile.platforms
-      .flatMap((p) => p.languages?.map((l) => l.name) ?? [])
-  )).slice(0, 5);
+  const coreStack = Array.from(
+    new Set(profile.platforms.flatMap((p) => p.languages?.map((l) => l.name) ?? []))
+  ).slice(0, 5);
 
   const recruiterSummaryText = `Candidate: ${profile.name} (${profile.headline})
-Verified Developer Passport: ${baseUrl}/u/${profile.username}
+Developer Passport: ${baseUrl}/u/${profile.username}
 - Algorithmic Proof: ${totalSolved} solved${summary.verifiedCount > 0 ? ` (${summary.verifiedSolved} verified via API)` : " (self-reported)"} across ${summary.total} platforms${coreStack.length > 0 ? `\n- Core Stack: ${coreStack.join(", ")}` : ""}
-- Key Evidence:
+- Evidence:
 ${profile.platforms.map((p) => `  * ${p.platform} [${TIER_LABEL[p.tier]}]: ${describeMetrics(p) || "Profile Connected"} (${p.url})`).join("\n")}
 ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
 
   const latexSnippet = `\\textbf{${profile.name}} -- ${profile.headline} -- \\href{${baseUrl}/u/${profile.username}}{${baseUrl.replace(/^https?:\/\//, "")}/u/${profile.username}} (${summary.verifiedSolved} verified solved, ${summary.verifiedCount} verified platforms)`;
-
   const markdownSnippet = `**[${profile.name} - Developer Passport](${baseUrl}/u/${profile.username})**: ${summary.verifiedSolved} problems solved (verified) · ${summary.verifiedCount}/${summary.total} platforms verified`;
-
   const plainTextSnippet = resumeLine(profile, baseUrl);
 
   return (
     <div className="dp-container">
-      {/* Toast Notification */}
       {toastMessage && (
         <div className="dp-toast" role="status" aria-live="polite">
           <span className="material-symbols-outlined text-sm">check_circle</span>
@@ -166,16 +96,63 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
         </div>
       )}
 
-      {/* Recruiter Quick Scan Drawer */}
+      {/* 1. Candidate Hero Header ALWAYS First */}
+      <header className="dp-hero">
+        <div className="dp-hero-content">
+          <div className="dp-avatar-wrapper">
+            <div className="dp-avatar" aria-hidden="true">
+              {initials}
+            </div>
+            {summary.verifiedCount > 0 && (
+              <div className="dp-avatar-badge" title="Verified Sources Connected">
+                <span className="material-symbols-outlined">verified</span>
+              </div>
+            )}
+          </div>
+
+          <div className="dp-identity">
+            <div className="dp-badge-cluster">
+              <span className="dp-protocol-tag">Developer Passport</span>
+              {summary.verifiedCount > 0 && (
+                <span className="dp-status-pill">
+                  {summary.verifiedCount} of {summary.total} verified
+                </span>
+              )}
+            </div>
+
+            <h1 className="dp-name">{profile.name}</h1>
+            <p className="dp-headline">{profile.headline}</p>
+
+            <div className="dp-quick-actions">
+              <button
+                type="button"
+                className={`dp-btn ${showRecruiterScan ? "dp-btn-active" : "dp-btn-primary"}`}
+                onClick={() => setShowRecruiterScan(!showRecruiterScan)}
+              >
+                <span className="material-symbols-outlined text-sm">bolt</span>
+                {showRecruiterScan ? "Hide Recruiter Scan" : "Recruiter Quick-Scan"}
+              </button>
+
+              <button
+                type="button"
+                className="dp-btn dp-btn-outline"
+                onClick={() => copyToClipboard(plainTextSnippet, "Resume One-Liner")}
+              >
+                <span className="material-symbols-outlined text-sm">content_copy</span>
+                Copy Resume Line
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* 2. Recruiter Quick-Scan Drawer (opens cleanly BELOW the hero) */}
       {showRecruiterScan && (
         <section className="dp-recruiter-drawer" aria-label="Recruiter Quick-Scan Digest">
           <div className="dp-recruiter-header">
             <div className="dp-recruiter-title">
-              <span className="dp-pulse-indicator" aria-hidden="true" />
-              <div>
-                <h2>⚡ Recruiter 10-Second Quick-Scan</h2>
-                <p className="dp-sub">High-density summary with zero fluff. Every metric links to source.</p>
-              </div>
+              <h2>Recruiter 10-Second Quick-Scan</h2>
+              <p className="dp-sub">Condensed verification matrix. Every metric links directly to source.</p>
             </div>
             <div className="dp-recruiter-actions">
               <button
@@ -184,15 +161,14 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
                 onClick={() => copyToClipboard(recruiterSummaryText, "Recruiter Notes")}
               >
                 <span className="material-symbols-outlined text-sm">content_copy</span>
-                Copy for Recruiter Notes
+                Copy Notes
               </button>
               <button
                 type="button"
                 className="dp-btn dp-btn-outline"
                 onClick={() => setShowRecruiterScan(false)}
-                title="Collapse drawer"
               >
-                Close Scan
+                Close
               </button>
             </div>
           </div>
@@ -201,11 +177,11 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
             <table className="dp-matrix-table">
               <thead>
                 <tr>
-                  <th>PLATFORM / SOURCE</th>
-                  <th>VERIFIED METRICS & EVIDENCE</th>
-                  <th>TRUST STATUS</th>
+                  <th>PLATFORM</th>
+                  <th>KEY EVIDENCE</th>
+                  <th>TRUST TIER</th>
                   <th>LAST SYNCED</th>
-                  <th style={{ textAlign: "right" }}>VERIFIED LINK</th>
+                  <th style={{ textAlign: "right" }}>SOURCE</th>
                 </tr>
               </thead>
               <tbody>
@@ -216,34 +192,25 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
                       <span className="dp-sub">@{e.handle}</span>
                     </td>
                     <td>
-                      <div>
-                        <span className="dp-metric-highlight">
-                          {describeMetrics(e) || "Connected profile"}
-                        </span>
-                        {e.difficultyBreakdown && (
-                          <div style={{ fontSize: "0.75rem", color: "var(--dp-text-muted)", marginTop: "2px" }}>
-                            {e.difficultyBreakdown.hard} Hard · {e.difficultyBreakdown.medium} Medium · {e.difficultyBreakdown.easy} Easy
-                          </div>
-                        )}
-                        {e.languages && e.languages.length > 0 && (
-                          <div style={{ fontSize: "0.72rem", color: "var(--dp-primary)", marginTop: "2px" }}>
-                            Top Languages: {e.languages.map((l) => `${l.name} (${l.solved ? `${l.solved} solved` : `${l.percentage}%`})`).join(", ")}
-                          </div>
-                        )}
-                        {e.badges && e.badges.length > 0 && (
-                          <div style={{ fontSize: "0.72rem", color: "#fbbf24", marginTop: "2px" }}>
-                            5★ Gold Badges: {e.badges.map((b) => b.name).join(", ")}
-                          </div>
-                        )}
-                      </div>
+                      <span className="dp-metric-highlight">
+                        {describeMetrics(e) || "Connected profile"}
+                      </span>
+                      {e.difficultyBreakdown && (
+                        <div style={{ fontSize: "0.75rem", color: "var(--muted)", marginTop: "2px" }}>
+                          {e.difficultyBreakdown.hard} Hard · {e.difficultyBreakdown.medium} Medium · {e.difficultyBreakdown.easy} Easy
+                        </div>
+                      )}
+                      {e.badges && e.badges.length > 0 && (
+                        <div style={{ fontSize: "0.75rem", color: "var(--warn)", marginTop: "2px" }}>
+                          5★ Badges: {e.badges.map((b) => b.name).join(", ")}
+                        </div>
+                      )}
                     </td>
                     <td>
-                      <span className={`stamp ${e.tier}`}>
-                        {TIER_LABEL[e.tier]}
-                      </span>
+                      <span className={`stamp ${e.tier}`}>{TIER_LABEL[e.tier]}</span>
                     </td>
                     <td className="dp-time-cell">
-                      <time dateTime={e.fetchedAt}>{e.fetchedAt.slice(0, 10)}</time>
+                      <time dateTime={e.fetchedAt}>{formatDate(e.fetchedAt)}</time>
                     </td>
                     <td style={{ textAlign: "right" }}>
                       <a
@@ -263,97 +230,53 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
         </section>
       )}
 
-      {/* Hero Header */}
-      <header className="dp-hero">
-        <div className="dp-hero-content">
-          <div className="dp-avatar-wrapper">
-            <div className="dp-avatar" aria-hidden="true">
-              {initials}
-            </div>
-            <div className="dp-avatar-badge" title="Cryptographically Verified Identity">
-              <span className="material-symbols-outlined">verified</span>
-            </div>
-          </div>
-
-          <div className="dp-identity">
-            <div className="dp-badge-cluster">
-              <span className="dp-protocol-tag">
-                <span className="dp-pulse-indicator-small" /> DEVELOPER PASSPORT
-              </span>
-              <span className="dp-status-pill">
-                ● Open to Senior / Staff Roles
-              </span>
-            </div>
-
-            <h1 className="dp-name">{profile.name}</h1>
-            <p className="dp-headline">{profile.headline}</p>
-
-            <div className="dp-quick-actions">
-              <button
-                type="button"
-                className={`dp-btn ${showRecruiterScan ? "dp-btn-active" : "dp-btn-highlight"}`}
-                onClick={() => setShowRecruiterScan(!showRecruiterScan)}
-              >
-                <span className="material-symbols-outlined text-sm">bolt</span>
-                {showRecruiterScan ? "Hide Recruiter Scan" : "⚡ Recruiter 10-Second Quick-Scan"}
-              </button>
-
-              <button
-                type="button"
-                className="dp-btn dp-btn-outline"
-                onClick={() => copyToClipboard(recruiterSummaryText, "Candidate Summary")}
-              >
-                <span className="material-symbols-outlined text-sm">content_copy</span>
-                Copy Summary for Notes
-              </button>
-
-              <a className="dp-btn dp-btn-outline" href={`/u/${profile.username}/ats`}>
-                <span className="material-symbols-outlined text-sm">description</span>
-                ATS Screener View
-              </a>
-
-              <button
-                type="button"
-                className="dp-btn dp-btn-outline"
-                onClick={() => copyToClipboard(plainTextSnippet, "Resume One-Liner")}
-              >
-                <span className="material-symbols-outlined text-sm">share</span>
-                Copy Resume Line
-              </button>
-            </div>
-          </div>
+      {/* 3. Concise 1-Row Summary Strip (no duplicated platform card copy) */}
+      <section className="dp-summary-strip" aria-label="Profile Summary">
+        <div className="dp-summary-cell">
+          <span className="dp-summary-label">Verified Sources</span>
+          <span className="dp-summary-value">
+            {summary.verifiedCount} / {summary.total}
+          </span>
+          <span className="dp-summary-note">API-backed accounts</span>
         </div>
-      </header>
 
-      {/* Executive 10-Second Snapshot KPI Cards */}
-      <section className="dp-kpi-grid" aria-label="10-Second Proof Snapshot">
-        {kpiCards.map((kpi, idx) => (
-          <div className="dp-kpi-card" key={idx}>
-            <div className="dp-kpi-header">
-              <span className="dp-kpi-label">{kpi.label}</span>
-              <span className={`stamp ${kpi.stampClass}`}>{kpi.stampText}</span>
-            </div>
-            <div className="dp-kpi-num">{kpi.value}</div>
-            <div className="dp-kpi-sub">{kpi.subtitle}</div>
-            {kpi.foot && <div className="dp-kpi-foot"><span>{kpi.foot}</span></div>}
-            {kpi.progressPercent !== undefined && (
-              <div className="dp-progress-bar">
-                <div className="dp-progress-fill" style={{ width: `${kpi.progressPercent}%` }} />
-              </div>
-            )}
+        {totalSolved > 0 && (
+          <div className="dp-summary-cell">
+            <span className="dp-summary-label">Problems Solved</span>
+            <span className="dp-summary-value">{totalSolved}</span>
+            <span className="dp-summary-note">
+              {summary.verifiedSolved > 0 ? `${summary.verifiedSolved} verified` : "Across coding platforms"}
+            </span>
           </div>
-        ))}
+        )}
+
+        {ghPlatform && ghPlatform.metrics.publicRepos !== undefined && (
+          <div className="dp-summary-cell">
+            <span className="dp-summary-label">Public Repos</span>
+            <span className="dp-summary-value">{ghPlatform.metrics.publicRepos}</span>
+            <span className="dp-summary-note">
+              {ghPlatform.metrics.followers !== undefined ? `${ghPlatform.metrics.followers} followers` : "GitHub"}
+            </span>
+          </div>
+        )}
+
+        {cfPlatform && cfPlatform.metrics.rating !== undefined && (
+          <div className="dp-summary-cell">
+            <span className="dp-summary-label">Codeforces Rating</span>
+            <span className="dp-summary-value">{cfPlatform.metrics.rating}</span>
+            <span className="dp-summary-note">Competitive programming</span>
+          </div>
+        )}
       </section>
 
-      {/* Categorized Technical Evidence */}
+      {/* 4. Connected Profiles */}
       <section className="dp-section" aria-labelledby="proof-title">
         <div className="dp-section-header">
           <div>
-            <h2 id="proof-title">Technical Proofs & Receipts</h2>
-            <p className="dp-sub">Every claim includes live source link, sync timestamp, and honest trust tier.</p>
+            <h2 id="proof-title">Connected Profiles</h2>
+            <p className="dp-sub">Every claim links to its original source with sync date and trust tier.</p>
           </div>
 
-          {/* Category Tabs */}
           <div className="dp-tabs" role="tablist">
             <button
               type="button"
@@ -362,7 +285,7 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
               className={`dp-tab ${activeTab === "all" ? "active" : ""}`}
               onClick={() => setActiveTab("all")}
             >
-              All Platforms ({profile.platforms.length})
+              All ({profile.platforms.length})
             </button>
             <button
               type="button"
@@ -371,7 +294,7 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
               className={`dp-tab ${activeTab === "dsa" ? "active" : ""}`}
               onClick={() => setActiveTab("dsa")}
             >
-              Algorithms & DSA
+              Algorithms
             </button>
             <button
               type="button"
@@ -380,7 +303,7 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
               className={`dp-tab ${activeTab === "oss" ? "active" : ""}`}
               onClick={() => setActiveTab("oss")}
             >
-              Open Source & Code
+              Open Source
             </button>
             <button
               type="button"
@@ -389,7 +312,7 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
               className={`dp-tab ${activeTab === "client" ? "active" : ""}`}
               onClick={() => setActiveTab("client")}
             >
-              Client & Freelance
+              Freelance
             </button>
           </div>
         </div>
@@ -424,94 +347,73 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
                   <span className={`stamp ${e.tier}`}>{TIER_LABEL[e.tier]}</span>
                 </div>
 
-                {/* Primary Metric Number */}
                 {describeMetrics(e) ? (
                   <div className="dp-metric-callout">{describeMetrics(e)}</div>
                 ) : (
-                  <div className="dp-metric-placeholder">Connected profile (no raw counters)</div>
+                  <div className="dp-metric-placeholder">Connected profile</div>
                 )}
 
-                {/* Rich Difficulty Breakdown (LeetCode / Codeforces) */}
                 {e.difficultyBreakdown && totalDiff > 0 && (
                   <div className="dp-difficulty-container">
                     <div className="dp-diff-legend">
                       <span className="dp-diff-item">
                         <span className="dp-diff-dot easy" />
-                        <strong>{e.difficultyBreakdown.easy}</strong> Easy (
-                        {Math.round((e.difficultyBreakdown.easy / totalDiff) * 100)}%)
+                        <strong>{e.difficultyBreakdown.easy}</strong> Easy ({Math.round((e.difficultyBreakdown.easy / totalDiff) * 100)}%)
                       </span>
                       <span className="dp-diff-item">
                         <span className="dp-diff-dot medium" />
-                        <strong>{e.difficultyBreakdown.medium}</strong> Medium (
-                        {Math.round((e.difficultyBreakdown.medium / totalDiff) * 100)}%)
+                        <strong>{e.difficultyBreakdown.medium}</strong> Medium ({Math.round((e.difficultyBreakdown.medium / totalDiff) * 100)}%)
                       </span>
                       <span className="dp-diff-item">
                         <span className="dp-diff-dot hard" />
-                        <strong>{e.difficultyBreakdown.hard}</strong> Hard (
-                        {Math.round((e.difficultyBreakdown.hard / totalDiff) * 100)}%)
+                        <strong>{e.difficultyBreakdown.hard}</strong> Hard ({Math.round((e.difficultyBreakdown.hard / totalDiff) * 100)}%)
                       </span>
                     </div>
-
                     <div className="dp-difficulty-bar">
                       <div
                         className="dp-diff-segment dp-diff-easy"
                         style={{ width: `${(e.difficultyBreakdown.easy / totalDiff) * 100}%` }}
-                        title={`Easy: ${e.difficultyBreakdown.easy}`}
                       />
                       <div
                         className="dp-diff-segment dp-diff-medium"
                         style={{ width: `${(e.difficultyBreakdown.medium / totalDiff) * 100}%` }}
-                        title={`Medium: ${e.difficultyBreakdown.medium}`}
                       />
                       <div
                         className="dp-diff-segment dp-diff-hard"
                         style={{ width: `${(e.difficultyBreakdown.hard / totalDiff) * 100}%` }}
-                        title={`Hard: ${e.difficultyBreakdown.hard}`}
                       />
                     </div>
                   </div>
                 )}
 
-                {/* Language Statistics */}
                 {e.languages && e.languages.length > 0 && (
                   <div className="dp-languages-section">
                     <div className="dp-lang-header">
-                      <span>LANGUAGE USAGE</span>
-                      <span className="dp-top-lang-pill">
-                        Top Language: {e.languages[0].name}
-                      </span>
+                      <span>LANGUAGES</span>
+                      <span className="dp-top-lang-pill">Top: {e.languages[0].name}</span>
                     </div>
                     <div className="dp-lang-chips">
                       {e.languages.map((l) => (
                         <span className="dp-lang-chip" key={l.name}>
                           {l.name}
-                          <strong>
-                            {l.solved ? `· ${l.solved} solved` : `· ${l.percentage}%`}
-                          </strong>
+                          <strong>{l.solved ? `· ${l.solved}` : `· ${l.percentage}%`}</strong>
                         </span>
                       ))}
                     </div>
                   </div>
                 )}
 
-                {/* Skill Badges & Star Ratings (HackerRank / Upwork) */}
                 {e.badges && e.badges.length > 0 && (
                   <div className="dp-badges-matrix">
                     {e.badges.map((b) => (
                       <div className="dp-badge-row" key={b.name}>
                         <div className="dp-badge-skill">
-                          <span className="material-symbols-outlined text-xs" style={{ color: "var(--dp-primary)" }}>
-                            workspace_premium
-                          </span>
                           <span>{b.name}</span>
                         </div>
                         <div className="dp-badge-meta">
                           <span className="dp-star-rating" title={`${b.stars}/${b.maxStars} Stars`}>
                             {Array.from({ length: b.maxStars }, (_, i) => (
-                              <span
-                                key={i}
-                                className={i < b.stars ? "dp-star-filled" : "dp-star-empty"}
-                              >
+                              <span key={i} className={i < b.stars ? "dp-star-filled" : "dp-star-empty"}>
                                 ★
                               </span>
                             ))}
@@ -524,7 +426,6 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
                   </div>
                 )}
 
-                {/* Highlights List */}
                 {e.highlights && e.highlights.length > 0 && (
                   <div className="dp-highlights-list">
                     {e.highlights.map((h, i) => (
@@ -539,8 +440,7 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
                 <footer className="dp-card-foot">
                   <div className="dp-provenance-info">
                     <span className="dp-time">
-                      <span className="material-symbols-outlined text-xs">sync</span>
-                      Synced {e.fetchedAt.slice(0, 10)}
+                      Synced {formatDate(e.fetchedAt)}
                     </span>
                   </div>
                   <a
@@ -549,7 +449,7 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
                     rel="noopener noreferrer"
                     className="dp-btn dp-btn-xs"
                   >
-                    Verify on {e.platform} ↗
+                    Inspect ↗
                   </a>
                 </footer>
               </article>
@@ -564,13 +464,13 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
         </div>
       </section>
 
-      {/* Add to Resume Snippet Box */}
+      {/* 5. Add to Resume Snippet Box */}
       <section className="dp-resume-box" aria-label="Add to your resume">
         <div className="dp-resume-header">
           <div>
             <span className="dp-tag">ADD TO YOUR RESUME</span>
             <h3>One link for your resume or job applications</h3>
-            <p className="dp-sub">Recruiters can inspect proofs instantly. ATS scanners parse the one-liner cleanly.</p>
+            <p className="dp-sub">Recruiters inspect proofs in one click; ATS screeners parse the one-liner cleanly.</p>
           </div>
 
           <div className="dp-snippet-tabs">
@@ -624,15 +524,12 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
         </div>
       </section>
 
-      {/* Machine-Readable Passport MRZ Zone */}
+      {/* 6. Clean Provenance Footer */}
       <footer className="dp-footer">
-        <div className="dp-mrz" aria-label="Machine Readable Zone">
-          {mrz}
-        </div>
         <div className="dp-footer-links">
           <a href={`/u/${profile.username}/ats`}>Plain-text ATS screener view</a> ·{" "}
           <a href={`/u/${profile.username}/profile.json`}>Machine-readable JSON</a> ·{" "}
-          <a href="/">Developer Passport Protocol</a>
+          <a href="/">Developer Passport</a>
         </div>
       </footer>
     </div>

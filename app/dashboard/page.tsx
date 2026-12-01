@@ -62,12 +62,12 @@ export default async function Dashboard() {
                 <span
                   className="dp-status-pill"
                   style={{
-                    color: user.isPublic ? "var(--dp-primary)" : "var(--dp-warn)",
-                    borderColor: user.isPublic ? "rgba(16, 185, 129, 0.3)" : "rgba(245, 158, 11, 0.3)",
-                    background: user.isPublic ? "rgba(16, 185, 129, 0.1)" : "rgba(245, 158, 11, 0.1)",
+                    color: user.isPublic ? "var(--ok)" : "var(--warn)",
+                    borderColor: user.isPublic ? "var(--ok-border)" : "#fde68a",
+                    background: user.isPublic ? "var(--ok-soft)" : "var(--warn-soft)",
                   }}
                 >
-                  {user.isPublic ? "● Profile is Public & Searchable" : "○ Profile is Private (Hidden)"}
+                  {user.isPublic ? "● Profile is Public" : "○ Profile is Private"}
                 </span>
               </div>
 
@@ -153,19 +153,7 @@ export default async function Dashboard() {
               const diffBreakdown = hasDifficulty ? { easy: metrics.easySolved ?? 0, medium: metrics.mediumSolved ?? 0, hard: metrics.hardSolved ?? 0 } : null;
               const totalDiff = diffBreakdown ? diffBreakdown.easy + diffBreakdown.medium + diffBreakdown.hard : 0;
 
-              // Auto-generate highlights from metrics
               const autoHighlights: string[] = c.highlights ? [...c.highlights] : [];
-              const lower = c.displayName.toLowerCase();
-              if (lower.includes("github")) {
-                if (metrics.publicRepos !== undefined) autoHighlights.push(`${metrics.publicRepos} Public Repositories`);
-                if (metrics.followers !== undefined) autoHighlights.push(`${metrics.followers} Followers`);
-              } else if (lower.includes("leetcode")) {
-                if (diffBreakdown && diffBreakdown.hard > 0) autoHighlights.push(`${diffBreakdown.hard} Hard algorithms solved`);
-                if (metrics.problemsSolved !== undefined) autoHighlights.push(`${metrics.problemsSolved} total problems accepted`);
-              } else if (lower.includes("codeforces")) {
-                if (metrics.rating !== undefined) autoHighlights.push(`Current Rating: ${metrics.rating}`);
-                if (metrics.maxRating !== undefined) autoHighlights.push(`Max Rating: ${metrics.maxRating}`);
-              }
 
               return (
               <article className="dp-proof-card" key={id}>
@@ -317,7 +305,7 @@ export default async function Dashboard() {
                       <input type="hidden" name="platform" value={id} />
                       <button
                         className="dp-btn dp-btn-xs"
-                        style={{ background: "rgba(244, 63, 94, 0.15)", color: "#f43f5e", borderColor: "rgba(244, 63, 94, 0.3)" }}
+                        style={{ background: "#fef2f2", color: "var(--danger)", borderColor: "#fecaca" }}
                       >
                         Remove
                       </button>
