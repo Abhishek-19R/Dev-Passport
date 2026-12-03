@@ -9,10 +9,13 @@ const VISUAL_KEYS = new Set(["easySolved", "mediumSolved", "hardSolved"]);
 export const describeMetrics = (e: PlatformEntry) => {
   const text = Object.entries(e.metrics)
     .filter(([k]) => !VISUAL_KEYS.has(k))
-    .map(([k, v]) => `${v} ${NAMES[k] ?? k}`)
+    .map(([k, v]) => {
+      if (k === "badges") return `${v} Gold Badge${v === 1 ? "" : "s"} (5★)`;
+      return `${v} ${NAMES[k] ?? k}`;
+    })
     .join(", ");
   if (!text && e.badges && e.badges.length > 0) {
-    return `${e.badges.length} Gold Language Badge${e.badges.length === 1 ? "" : "s"} (5★)`;
+    return `${e.badges.length} Gold Badge${e.badges.length === 1 ? "" : "s"} (5★)`;
   }
   return text;
 };

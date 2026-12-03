@@ -44,7 +44,7 @@ export const hackerrank: PlatformAdapter = {
           name: m.badge_name!.slice(0, 30),
           stars,
           maxStars: max,
-          label: stars === max ? "5★ Gold Badge" : `${stars} Stars`,
+          label: stars === max ? "5★ Gold" : `${stars}★`,
         };
       });
 

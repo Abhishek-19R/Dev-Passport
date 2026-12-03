@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import type { Profile } from "../../../src/profile/demo";
 import { TIER_LABEL, describeMetrics, resumeLine, summarize } from "../../../src/profile/render";
 import { Icon } from "../../components/Icon";
+import { BadgeList } from "../../components/BadgeList";
 
 interface Props {
   profile: Profile;
@@ -349,18 +350,36 @@ ATS Screener Plaintext: ${origin}/u/${profile.username}/ats`;
               <article className="dp-proof-card" key={e.platform}>
                 <div className="dp-card-top">
                   <div className="dp-card-title">
-                    <div className="dp-platform-icon">
+                    <div
+                      className={`dp-platform-icon ${
+                        e.platform.toLowerCase().includes("github")
+                          ? "is-github"
+                          : e.platform.toLowerCase().includes("leetcode")
+                          ? "is-leetcode"
+                          : e.platform.toLowerCase().includes("hackerrank")
+                          ? "is-hackerrank"
+                          : e.platform.toLowerCase().includes("codeforces")
+                          ? "is-codeforces"
+                          : e.platform.toLowerCase().includes("upwork")
+                          ? "is-upwork"
+                          : ""
+                      }`}
+                    >
                       <Icon
                         name={
                           e.platform.toLowerCase().includes("github")
-                            ? "code"
+                            ? "github"
                             : e.platform.toLowerCase().includes("leetcode")
-                            ? "terminal"
+                            ? "leetcode"
+                            : e.platform.toLowerCase().includes("hackerrank")
+                            ? "hackerrank"
                             : e.platform.toLowerCase().includes("codeforces")
-                            ? "psychology"
+                            ? "codeforces"
+                            : e.platform.toLowerCase().includes("upwork")
+                            ? "upwork"
                             : "hub"
                         }
-                        size={18}
+                        size={20}
                       />
                     </div>
                     <div>
@@ -428,39 +447,23 @@ ATS Screener Plaintext: ${origin}/u/${profile.username}/ats`;
                   </div>
                 )}
 
-                {e.badges && e.badges.length > 0 && (
-                  <div className="dp-badges-matrix">
-                    {e.badges.map((b) => (
-                      <div className="dp-badge-row" key={b.name}>
-                        <div className="dp-badge-skill">
-                          <span>{b.name}</span>
-                        </div>
-                        <div className="dp-badge-meta">
-                          <span className="dp-star-rating" title={`${b.stars}/${b.maxStars} Stars`}>
-                            {Array.from({ length: b.maxStars }, (_, i) => (
-                              <span key={i} className={i < b.stars ? "dp-star-filled" : "dp-star-empty"}>
-                                ★
-                              </span>
-                            ))}
-                          </span>
-                          <span className="dp-badge-fraction">{b.stars}/{b.maxStars}</span>
-                          {b.label && <span className="dp-badge-label">{b.label}</span>}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                {e.badges && e.badges.length > 0 && <BadgeList badges={e.badges} />}
 
-                {e.highlights && e.highlights.length > 0 && (
-                  <div className="dp-highlights-list">
-                    {e.highlights.map((h, i) => (
-                      <div className="dp-highlight-item" key={i}>
-                        <Icon name="check_circle" size={15} style={{ color: "var(--ok)", marginTop: "2px" }} />
-                        <span>{h}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                {(() => {
+                  const filteredHighlights = (e.highlights ?? []).filter(
+                    (h) => !(e.badges && e.badges.length > 0 && (h.includes("★") || h.toLowerCase().includes("badge")))
+                  );
+                  return filteredHighlights.length > 0 ? (
+                    <div className="dp-highlights-list">
+                      {filteredHighlights.map((h, i) => (
+                        <div className="dp-highlight-item" key={i}>
+                          <Icon name="check_circle" size={15} style={{ color: "var(--ok)", marginTop: "2px" }} />
+                          <span>{h}</span>
+                        </div>
+                      ))}
+                    </div>
+                  ) : null;
+                })()}
 
                 <footer className="dp-card-foot">
                   <div className="dp-provenance-info">

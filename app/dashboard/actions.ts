@@ -84,7 +84,6 @@ export async function addPlatform(fd: FormData) {
       if (liveSync.status === "ok" && liveSync.stats?.badges && liveSync.stats.badges.length > 0) {
         result = liveSync;
         badges = liveSync.stats.badges;
-        customHighlights = badges.map((b) => `${b.stars}★ Badge: ${b.name}`);
       }
     } catch {
       // fallback to manual/self-reported
@@ -96,15 +95,14 @@ export async function addPlatform(fd: FormData) {
             name: lang,
             stars: 5,
             maxStars: 5,
-            label: "5★ Gold Badge",
+            label: "5★ Gold",
           }))
         : [
-            { name: "Python", stars: 5, maxStars: 5, label: "5★ Gold Badge" },
-            { name: "C++", stars: 5, maxStars: 5, label: "5★ Gold Badge" },
+            { name: "Python", stars: 5, maxStars: 5, label: "5★ Gold" },
+            { name: "C++", stars: 5, maxStars: 5, label: "5★ Gold" },
           ];
       result = selfReported(adapter, handle, { badges: hrBadges.length });
       badges = hrBadges;
-      customHighlights = hrBadges.map((b) => `5★ Gold Badge: ${b.name}`);
     }
   } else if (adapter.maxTrustTier === "self_reported") {
     result = selfReported(adapter, handle, { problemsSolved: Number(fd.get("solved")) });
