@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { addPlatform } from "./actions";
+import { Icon } from "../components/Icon";
 
 interface AdapterOption {
   id: string;
@@ -74,7 +75,7 @@ export function DashboardPlatformForm({ adapters }: { adapters: AdapterOption[] 
           <input
             name="handle"
             required
-            placeholder={isCustom ? "e.g. asha-dev" : "e.g. tourist, octocat"}
+            placeholder={isCustom ? "e.g. asharao-dev" : "e.g. asharao-dev"}
             maxLength={40}
           />
         </div>
@@ -152,8 +153,8 @@ export function DashboardPlatformForm({ adapters }: { adapters: AdapterOption[] 
 
       <div style={{ display: "flex", justifyContent: "flex-end", marginTop: ".4rem" }}>
         <button className="dp-btn dp-btn-primary" style={{ padding: ".7rem 1.4rem" }} type="submit">
-          <span className="material-symbols-outlined text-sm">add_circle</span>
-          {isCustom ? "Add Custom Platform" : "Add & Verify Platform"}
+          <Icon name="add_circle" size={16} />
+          {isCustom ? "Add Custom Platform" : "Add & Sync Platform"}
         </button>
       </div>
     </form>

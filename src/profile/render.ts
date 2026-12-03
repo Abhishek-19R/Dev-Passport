@@ -1,6 +1,6 @@
 import type { Profile, PlatformEntry } from "./demo";
 
-export const TIER_LABEL = { verified: "Verified", public_unofficial: "Public data (unofficial source)", self_reported: "Self-reported", link_only: "Link only" } as const;
+export const TIER_LABEL = { verified: "Verified", public_unofficial: "Public data", self_reported: "Self-reported", link_only: "Link only" } as const;
 const NAMES: Record<string, string> = { publicRepos: "public repos", followers: "followers", problemsSolved: "problems solved", rating: "rating", maxRating: "max rating", contests: "contests", badges: "5★ gold badges" };
 
 /** Keys rendered visually (difficulty bar, badges) so they should NOT appear in the flat text summary. */

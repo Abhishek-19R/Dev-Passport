@@ -154,6 +154,22 @@ nav {
   border-color: var(--line-focus);
   color: var(--ink);
 }
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.4rem;
+  transition: color 0.15s ease, background-color 0.15s ease;
+  white-space: nowrap;
+}
+.btn-link:hover {
+  color: var(--ink);
+  background: var(--surface-raised);
+}
 
 .eyebrow {
   font: 600 0.72rem var(--mono);
@@ -246,8 +262,12 @@ nav {
   background: var(--ok-soft);
   border-color: var(--ok-border);
 }
-.stamp.self_reported,
 .stamp.public_unofficial {
+  color: #1d4ed8;
+  background: var(--accent-soft);
+  border-color: #bfdbfe;
+}
+.stamp.self_reported {
   color: var(--muted);
   background: var(--surface-raised);
   border-color: var(--line);
@@ -263,15 +283,174 @@ nav {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding: 0.7rem 0;
+  padding: 0.65rem 0;
   border-top: 1px solid var(--line);
 }
-.mini span {
+.mini-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.mini-label strong {
   font-size: 0.88rem;
+  color: var(--ink);
+  font-weight: 600;
+}
+.mini-label small {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--subtle);
+}
+.book-receipt {
+  margin-top: 0.35rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--line-focus);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--subtle);
+}
+
+/* Recruiter preview rows inside landing split */
+.recruiter-preview-rows {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+.recruiter-preview-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.recruiter-preview-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.recruiter-preview-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+.recruiter-preview-meta strong {
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+.recruiter-preview-meta span {
+  font-family: var(--mono);
+  font-size: 0.73rem;
   color: var(--muted);
 }
-.mini b {
-  font: 700 1.25rem var(--mono);
+
+/* Compact 4-stamp horizontal strip */
+.stamp-strip {
+  display: grid;
+  grid-template-columns: 1fr;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+@media (min-width: 48rem) {
+  .stamp-strip {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.stamp-strip-item {
+  padding: 1.15rem 1.25rem;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.stamp-strip-item:last-child {
+  border-bottom: 0;
+}
+@media (min-width: 48rem) {
+  .stamp-strip-item {
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+  .stamp-strip-item:last-child {
+    border-right: 0;
+  }
+}
+.stamp-strip-item p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* Numbered 3-step editorial row */
+.steps-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+@media (min-width: 44rem) {
+  .steps-row {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+  }
+}
+.step-item {
+  padding-top: 1rem;
+  border-top: 2px solid var(--ink);
+}
+.step-num {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  display: block;
+  margin-bottom: 0.45rem;
+}
+.step-item h3 {
+  font-size: 1.08rem;
+  margin-bottom: 0.4rem;
+}
+.step-item p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* Intentional closing footer bar */
+.landing-footer {
+  padding: 1.5rem 0 2.5rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  color: var(--subtle);
+  text-align: left;
+}
+.landing-footer-links {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.landing-footer-links a {
+  color: var(--muted);
+}
+.landing-footer-links a:hover {
   color: var(--ink);
 }
 

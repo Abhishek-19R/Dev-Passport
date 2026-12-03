@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { auth, devLoginEnabled, signIn } from "../../auth";
+import { Icon } from "../components/Icon";
 
 export default async function Login() {
   if (await auth()) redirect("/dashboard");
@@ -77,7 +78,7 @@ export default async function Login() {
                   className="dp-btn dp-btn-highlight"
                   style={{ width: "100%", justifyContent: "center", padding: ".75rem" }}
                 >
-                  <span className="material-symbols-outlined text-sm">login</span>
+                  <Icon name="login" size={16} />
                   Instant Dev Sign In →
                 </button>
               </form>

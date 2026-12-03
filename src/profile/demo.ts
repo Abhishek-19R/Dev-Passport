@@ -48,8 +48,8 @@ const DEMO: Profile[] = [
     platforms: [
       {
         platform: "GitHub",
-        handle: "octocat",
-        url: "https://github.com/octocat",
+        handle: "asharao-dev",
+        url: "https://github.com/asharao-dev",
         tier: "verified",
         metrics: { publicRepos: 42, followers: 318 },
         fetchedAt: "2026-11-03T09:00:00Z",
@@ -66,8 +66,8 @@ const DEMO: Profile[] = [
       },
       {
         platform: "Codeforces",
-        handle: "tourist",
-        url: "https://codeforces.com/profile/tourist",
+        handle: "asharao",
+        url: "https://codeforces.com/profile/asharao",
         tier: "verified",
         metrics: { problemsSolved: 412, rating: 1624 },
         fetchedAt: "2026-11-03T09:00:00Z",
@@ -99,8 +99,8 @@ const DEMO: Profile[] = [
       },
       {
         platform: "Upwork",
-        handle: "asha",
-        url: "https://www.upwork.com/",
+        handle: "asharao",
+        url: "https://www.upwork.com/freelancers/asharao",
         tier: "link_only",
         metrics: {},
         fetchedAt: "2026-10-28T09:00:00Z",

@@ -1,28 +1,31 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import { loadProfile } from "../../../src/profile/load";
 import { jsonLdString } from "../../../src/profile/render";
+import { getBaseUrl } from "../../../src/lib/url";
 import { ProfileClient } from "./ProfileClient";
 
-const BASE = process.env.SITE_URL ?? "http://localhost:3000";
 type Props = {
   params: Promise<{ username: string }>;
   searchParams?: Promise<{ view?: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const base = getBaseUrl(await headers());
   const p = await loadProfile((await params).username);
   if (!p) return { robots: { index: false } };
   return {
     title: `${p.name}: Developer Passport`,
     description: `${p.headline}. Verified proof-of-work with receipts.`,
-    alternates: { canonical: `${BASE}/u/${p.username}` },
+    alternates: { canonical: `${base}/u/${p.username}` },
     robots: { index: true, follow: true },
   };
 }
 
 export default async function ProfilePage({ params, searchParams }: Props) {
+  const base = getBaseUrl(await headers());
   const resolvedParams = await params;
   const resolvedSearchParams = searchParams ? await searchParams : {};
   const p = await loadProfile(resolvedParams.username);
@@ -42,7 +45,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
       {/* Search Engine & Machine Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: jsonLdString(p, BASE) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdString(p, base) }}
       />
 
       {/* Navigation */}
@@ -63,7 +66,7 @@ export default async function ProfilePage({ params, searchParams }: Props) {
       <main className="pwrap">
         <ProfileClient
           profile={p}
-          baseUrl={BASE}
+          baseUrl={base}
           initials={initials}
           mrz={mrz}
           initialRecruiterMode={isRecruiterView}

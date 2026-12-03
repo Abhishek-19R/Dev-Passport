@@ -1,193 +1,79 @@
-# 🪪 Developer Passport
+# Developer Passport
 
-### Your developer journey. One link. Every platform.
+**Your code, with receipts.** Consolidate GitHub, Codeforces, LeetCode, HackerRank, and custom portfolio or freelance profiles into one shareable link — with honest trust stamps, sync timestamps, and a dedicated plain-text ATS view.
 
-Bring your coding profiles, technical achievements, projects, and
-developer communities together in one shareable profile --- while
-keeping every platform independent.
+## Why Developer Passport?
 
-[![GitHub](https://img.shields.io/badge/GitHub-Abhishek--19R-181717?style=for-the-badge&logo=github)](https://github.com/Abhishek-19R)
-[![Status](https://img.shields.io/badge/Status-In%20Development-orange?style=for-the-badge)](#-project-status)
-[![Contributions](https://img.shields.io/badge/Contributions-Welcome-brightgreen?style=for-the-badge)](#-contributing)
+Developers build proof of work across many platforms, but resumes only have room for one link. Developer Passport gives recruiters a fast, scannable profile while keeping every metric tied to its source URL, sync date, and verification level.
 
-**[Explore the repository](https://github.com/Abhishek-19R/Dev-Passport)
-· [Report a bug](https://github.com/Abhishek-19R/Dev-Passport/issues) ·
-[Request a
-feature](https://github.com/Abhishek-19R/Dev-Passport/issues)**
-:::✨ The idea
-A developer's work rarely lives in one place.
+---
 
-GitHub holds repositories and contributions. Competitive programming
-platforms hold contest histories and problem-solving records. Learning
-platforms, hackathons, communities, and freelance websites each tell
-another part of the story.
+## The 4-Tier Trust Stamp System
 
-Developer Passport gives those separate profiles one home.
+Developer Passport never disguises unverified or self-reported numbers as verified:
 
-Instead of replacing individual platforms with a single score, it
-presents each platform in its own section --- so visitors can explore
-the original work and context.
-🎯 What makes it different?
-  Typical profile aggregator          Developer Passport's direction
-  Combines everything into one score  Keeps every platform independently
-visible
+| Stamp | Meaning |
+| --- | --- |
+| **Verified** | Ownership proven via OAuth login or signed challenge + official API data. |
+| **Public data** | Live stats fetched from a public platform API without OAuth ownership proof. |
+| **Self-reported** | Entered manually by the developer. Clearly labelled, never elevated. |
+| **Link only** | Direct link to an external profile (e.g. Upwork, Kaggle, portfolio) with no claimed counters. |
 
-  Supports only predefined platforms  Allows custom platforms, even
-without an integration
+---
 
-  Shows numbers without enough        Makes data source and freshness
-context                             visible
+## Dual-Audience Architecture
 
-  Treats fetched data as proof of     Separates data fetching from
-ownership                           account verification
-Focuses only on coding statistics   Makes room for a developer's wider
-technical footprint
-🚀 Product highlights
-- One shareable profile --- a single public URL for your developer
-  presence.
-- Independent platform sections --- GitHub, competitive
-  programming, learning platforms, communities, and more each retain
-  their own identity.
-- Platform-specific data --- show metrics and achievements
-  relevant to the source platform when reliable data access is
-  available.
-- Custom platforms --- add a platform with its name, username, and
-  profile URL even when no dedicated integration exists.
-- Transparent data status --- distinguish fetched, stale,
-  self-reported, link-only, and verified information.
-- Privacy controls --- choose what appears on the public Passport.
-The project is actively evolving. The features and integrations
-available in a particular checkout may differ from the product
-direction described here. See Project status.
+Every public passport (`/u/[handle]`) serves both humans and automated screeners:
 
-🧩 How it works
-::: {align="center"}
-``` text
-Developer accounts & links
-          │
-          ▼
-  Platform-specific adapters ─── Custom platform entries
-          │                               │
-          ▼                               ▼
-  Fetch permitted public data       Store profile link
-          │                               │
-          └──────────────┬────────────────┘
-                         ▼
-               Developer Passport
-                         │
-              ┌──────────┴──────────┐
-              ▼                     ▼
-        Public profile        Structured profile data
-          /u/username          JSON representation
+- **Human & Recruiter View (`/u/[handle]` & `?view=recruiter`)**: Clean editorial profile with a 10-second Recruiter Quick-Scan matrix, category filters, difficulty breakdowns, skill badges, and one-click LaTeX / Markdown / Plain Text resume snippets.
+- **Plain-Text ATS View (`/u/[handle]/ats`)**: Zero-layout `text/plain` endpoint listing every platform, metric, trust tier, sync date, and source URL for Applicant Tracking Systems.
+- **Machine-Readable JSON (`/u/[handle]/profile.json`)**: Structured JSON + embedded Schema.org `ProfilePage` JSON-LD.
+
+---
+
+## Local Setup
+
+### Prerequisites
+- Node.js `>= 22`
+- npm
+
+### 1. Install dependencies
+```bash
+npm install
 ```
-:::Each integration is responsible for its own platform's data. A platform
-that has no adapter can still be listed as a custom or link-only entry.
-🔐 Trust & data principles
-Developer Passport is designed around a few non-negotiable principles:
-- No fabricated metrics. If data cannot be fetched, the profile
-  should say so.
-- Fetching is not verification. Reading a public profile does not
-  prove that the Passport owner controls that account.
-- Platform context matters. Metrics remain associated with the
-  platform that produced them; no artificial global developer score.
-- Respect platform rules. Integrations should use documented or
-  otherwise permitted access methods and respect rate limits.
-- Privacy by default. Public visibility should be an explicit user
-  choice.
-- Protect credentials. Never commit secrets, OAuth credentials,
-  access tokens, or private keys.
-🖥️ Screenshots
-Screenshots of the current dashboard and public profile will be added
-here as the interface stabilizes.
 
-<!-- Add screenshots to docs/screenshots/ and uncomment:
-<div align="center">
-  <img src="docs/screenshots/dashboard.png" alt="Developer Passport dashboard" width="48%">
-  <img src="docs/screenshots/public-profile.png" alt="Developer Passport public profile" width="48%">
-</div>
--->
-🛠️ Tech stack
-The repository's manifests and implementation are the source of truth
-for the current stack. The project currently includes a
-TypeScript/JavaScript application and supporting data, authentication,
-and test code.
-<!-- Add technology badges here only after confirming the current stack from package.json and the source tree. -->
-⚡ Run locally
-Prerequisites
-- Git
-- Node.js version supported by the repository
-- npm version supported by the repository
-Check package.json, .nvmrc, .npmrc, and the CI workflow for the
-exact supported versions.
-1. Clone the repository
-git clone https://github.com/Abhishek-19R/Dev-Passport.git
-cd Dev-Passport
-2. Install dependencies
-npm ci
-3. Configure environment variables
+### 2. Configure environment variables
+Copy `.env.example` to `.env` (or `.env.local`):
+```bash
+cp .env.example .env
+```
 On Windows PowerShell:
+```powershell
 Copy-Item .env.example .env
-Fill in the required local values described in the project
-documentation. Keep real credentials in .env and never commit that
-file.
-4. Start the app
-Inspect the available scripts:
-npm run
-Use the development or demo script documented by the current repository.
-For example, if demo is available:
-npm run demo
-Open the local URL printed in the terminal.
-5. Run checks
-npm run verify
-Run any additional test or smoke-test commands documented in the
-repository before submitting changes.
-📁 Project structure
-The exact structure may evolve. Key areas currently include:
-app/          Application routes and UI
-data/         Data and persistence-related code
-db/           Database-related code
-docs/         Architecture, setup, and security documentation
-scripts/      Development and maintenance scripts
-src/          Shared logic and platform adapters
-tests/        Automated tests
-🗺️ Project status
-Developer Passport is under active development.
+```
 
-Current work is focused on:
-- A clear profile creation and editing experience
-- A public, shareable Passport
-- Independent sections for supported and custom platforms
-- Platform-specific data fetching and refresh
-- Clear data provenance, freshness, and verification states
-- Reliable setup and contribution workflows
-Important: A platform appearing in the product vision does not mean
-its integration is already implemented. Check the source code,
-documentation, and current issues for the actual status of each
-integration.
-🤝 Contributing
-Contributions, bug reports, and thoughtful feature suggestions are
-welcome.
-1. Check existing issues before opening a new one.
-2. Read the relevant documentation in docs/.
-3. Keep platform integrations isolated and specific to their source
-   platform.
-4. Do not invent metrics or claim account verification without a real
-   verification mechanism.
-5. Add or update tests for behavior changes.
-6. Run the repository's verification commands.
-7. Never commit secrets, tokens, or private user data.
-For a new platform, a link-only/custom entry should remain possible even
-without an adapter. If you add an adapter, document its data source,
-permissions, rate limits, refresh behavior, and fallback behavior.
-📜 License
-A license has not yet been confirmed in this README. Check the
-repository for a LICENSE file before reusing, modifying, or
-redistributing this project. If the project is intended to be open
-source, add a suitable license.
-::: {align="center"}
-### Built to make every part of your developer journey easier to explore.
+Set `AUTH_SECRET` (e.g. `npx auth secret`) and `NEXT_PUBLIC_APP_URL` (`http://localhost:3000` locally, or your production domain when deploying). Leave `ENABLE_DEV_LOGIN=true` for instant local sign-in testing.
 
-**One developer. Many platforms. One Passport.**
+### 3. Run the development server
+```bash
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000) (and check `/u/asha-rao` for the illustrative sample passport).
 
-⭐ If you find the idea useful, consider starring the repository.
-:::
+### 4. Run tests, typecheck, and production build
+```bash
+npm test
+npm run typecheck
+npm run build
+```
+
+---
+
+## Project Structure
+
+- `app/` — Next.js App Router pages (`/`, `/login`, `/dashboard`, `/u/[username]`, `/u/[username]/ats`, `/u/[username]/profile.json`)
+- `src/integrations/` — Platform adapters (GitHub, Codeforces, LeetCode, HackerRank), SSRF-safe fetchers, and trust-tier rules
+- `src/profile/` — Demo profile, database/store loader, and ATS/JSON-LD/summary renderers
+- `src/store/` — Local JSON dev store (`data/dev-store.json`, gitignored)
+- `db/` — Postgres schema migrations (`0001_init.sql`)
+- `tests/` — Vitest unit tests

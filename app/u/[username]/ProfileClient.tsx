@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import type { Profile } from "../../../src/profile/demo";
 import { TIER_LABEL, describeMetrics, resumeLine, summarize } from "../../../src/profile/render";
+import { Icon } from "../../components/Icon";
 
 interface Props {
   profile: Profile;
@@ -23,7 +24,18 @@ export function ProfileClient({ profile, baseUrl, initials, initialRecruiterMode
   const [activeTab, setActiveTab] = useState<"all" | "dsa" | "oss" | "client">("all");
   const [snippetTab, setSnippetTab] = useState<"latex" | "markdown" | "text">("latex");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [origin, setOrigin] = useState<string>(baseUrl);
 
+  useEffect(() => {
+    const envUrl = process.env.NEXT_PUBLIC_APP_URL?.trim();
+    if (envUrl) {
+      setOrigin(envUrl.replace(/\/+$/, ""));
+    } else if (typeof window !== "undefined" && window.location?.origin) {
+      setOrigin(window.location.origin);
+    }
+  }, []);
+
+  const isSampleProfile = profile.username === "asha-rao";
   const summary = summarize(profile);
   const totalSolved = summary.verifiedSolved + summary.otherSolved;
 
@@ -77,21 +89,27 @@ export function ProfileClient({ profile, baseUrl, initials, initialRecruiterMode
   ).slice(0, 5);
 
   const recruiterSummaryText = `Candidate: ${profile.name} (${profile.headline})
-Developer Passport: ${baseUrl}/u/${profile.username}
+Developer Passport: ${origin}/u/${profile.username}
 - Algorithmic Proof: ${totalSolved} solved${summary.verifiedCount > 0 ? ` (${summary.verifiedSolved} verified via API)` : " (self-reported)"} across ${summary.total} platforms${coreStack.length > 0 ? `\n- Core Stack: ${coreStack.join(", ")}` : ""}
 - Evidence:
 ${profile.platforms.map((p) => `  * ${p.platform} [${TIER_LABEL[p.tier]}]: ${describeMetrics(p) || "Profile Connected"} (${p.url})`).join("\n")}
-ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
+ATS Screener Plaintext: ${origin}/u/${profile.username}/ats`;
 
-  const latexSnippet = `\\textbf{${profile.name}} -- ${profile.headline} -- \\href{${baseUrl}/u/${profile.username}}{${baseUrl.replace(/^https?:\/\//, "")}/u/${profile.username}} (${summary.verifiedSolved} verified solved, ${summary.verifiedCount} verified platforms)`;
-  const markdownSnippet = `**[${profile.name} - Developer Passport](${baseUrl}/u/${profile.username})**: ${summary.verifiedSolved} problems solved (verified) · ${summary.verifiedCount}/${summary.total} platforms verified`;
-  const plainTextSnippet = resumeLine(profile, baseUrl);
+  const latexSnippet = `\\textbf{${profile.name}} -- ${profile.headline} -- \\href{${origin}/u/${profile.username}}{${origin.replace(/^https?:\/\//, "")}/u/${profile.username}} (${summary.verifiedSolved} verified solved, ${summary.verifiedCount} verified platforms)`;
+  const markdownSnippet = `**[${profile.name} - Developer Passport](${origin}/u/${profile.username})**: ${summary.verifiedSolved} problems solved (verified) · ${summary.verifiedCount}/${summary.total} platforms verified`;
+  const plainTextSnippet = resumeLine(profile, origin);
+
+  const handleSampleLinkClick = (ev: React.MouseEvent<HTMLAnchorElement>, url: string) => {
+    if (!isSampleProfile) return;
+    ev.preventDefault();
+    showToast(`Illustrative sample link (${url}) — sign in to connect live accounts`);
+  };
 
   return (
     <div className="dp-container">
       {toastMessage && (
         <div className="dp-toast" role="status" aria-live="polite">
-          <span className="material-symbols-outlined text-sm">check_circle</span>
+          <Icon name="check_circle" size={16} />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -105,7 +123,7 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
             </div>
             {summary.verifiedCount > 0 && (
               <div className="dp-avatar-badge" title="Verified Sources Connected">
-                <span className="material-symbols-outlined">verified</span>
+                <Icon name="verified" size={14} />
               </div>
             )}
           </div>
@@ -129,7 +147,7 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
                 className={`dp-btn ${showRecruiterScan ? "dp-btn-active" : "dp-btn-primary"}`}
                 onClick={() => setShowRecruiterScan(!showRecruiterScan)}
               >
-                <span className="material-symbols-outlined text-sm">bolt</span>
+                <Icon name="bolt" size={16} />
                 {showRecruiterScan ? "Hide Recruiter Scan" : "Recruiter Quick-Scan"}
               </button>
 
@@ -138,7 +156,7 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
                 className="dp-btn dp-btn-outline"
                 onClick={() => copyToClipboard(plainTextSnippet, "Resume One-Liner")}
               >
-                <span className="material-symbols-outlined text-sm">content_copy</span>
+                <Icon name="content_copy" size={16} />
                 Copy Resume Line
               </button>
             </div>
@@ -160,7 +178,7 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
                 className="dp-btn dp-btn-primary"
                 onClick={() => copyToClipboard(recruiterSummaryText, "Recruiter Notes")}
               >
-                <span className="material-symbols-outlined text-sm">content_copy</span>
+                <Icon name="content_copy" size={16} />
                 Copy Notes
               </button>
               <button
@@ -215,11 +233,13 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
                     <td style={{ textAlign: "right" }}>
                       <a
                         href={e.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        target={isSampleProfile ? undefined : "_blank"}
+                        rel={isSampleProfile ? undefined : "noopener noreferrer"}
                         className="dp-link-out"
+                        title={isSampleProfile ? "Illustrative sample link" : `Inspect ${e.platform}`}
+                        onClick={(ev) => handleSampleLinkClick(ev, e.url)}
                       >
-                        Inspect ↗
+                        {isSampleProfile ? "Sample link ↗" : "Inspect ↗"}
                       </a>
                     </td>
                   </tr>
@@ -245,7 +265,9 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
             <span className="dp-summary-label">Problems Solved</span>
             <span className="dp-summary-value">{totalSolved}</span>
             <span className="dp-summary-note">
-              {summary.verifiedSolved > 0 ? `${summary.verifiedSolved} verified` : "Across coding platforms"}
+              {summary.verifiedSolved > 0
+                ? `${summary.verifiedSolved} verified${summary.otherSolved > 0 ? ` · ${summary.otherSolved} self-reported` : ""}`
+                : "Across coding platforms"}
             </span>
           </div>
         )}
@@ -328,15 +350,18 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
                 <div className="dp-card-top">
                   <div className="dp-card-title">
                     <div className="dp-platform-icon">
-                      <span className="material-symbols-outlined">
-                        {e.platform.toLowerCase().includes("github")
-                          ? "code"
-                          : e.platform.toLowerCase().includes("leetcode")
-                          ? "terminal"
-                          : e.platform.toLowerCase().includes("codeforces")
-                          ? "psychology"
-                          : "hub"}
-                      </span>
+                      <Icon
+                        name={
+                          e.platform.toLowerCase().includes("github")
+                            ? "code"
+                            : e.platform.toLowerCase().includes("leetcode")
+                            ? "terminal"
+                            : e.platform.toLowerCase().includes("codeforces")
+                            ? "psychology"
+                            : "hub"
+                        }
+                        size={18}
+                      />
                     </div>
                     <div>
                       <h3>{e.platform}</h3>
@@ -430,7 +455,7 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
                   <div className="dp-highlights-list">
                     {e.highlights.map((h, i) => (
                       <div className="dp-highlight-item" key={i}>
-                        <span className="material-symbols-outlined">check_circle</span>
+                        <Icon name="check_circle" size={15} style={{ color: "var(--ok)", marginTop: "2px" }} />
                         <span>{h}</span>
                       </div>
                     ))}
@@ -445,11 +470,13 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
                   </div>
                   <a
                     href={e.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    target={isSampleProfile ? undefined : "_blank"}
+                    rel={isSampleProfile ? undefined : "noopener noreferrer"}
                     className="dp-btn dp-btn-xs"
+                    title={isSampleProfile ? "Illustrative sample link" : `Inspect ${e.platform}`}
+                    onClick={(ev) => handleSampleLinkClick(ev, e.url)}
                   >
-                    Inspect ↗
+                    {isSampleProfile ? "Sample link ↗" : "Inspect ↗"}
                   </a>
                 </footer>
               </article>
@@ -518,7 +545,7 @@ ATS Screener Plaintext: ${baseUrl}/u/${profile.username}/ats`;
               )
             }
           >
-            <span className="material-symbols-outlined text-sm">content_copy</span>
+            <Icon name="content_copy" size={16} />
             Copy
           </button>
         </div>

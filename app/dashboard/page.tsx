@@ -6,6 +6,7 @@ import { describeMetrics, TIER_LABEL } from "../../src/profile/render";
 import { getOrCreateUser } from "../../src/store/store";
 import { logout, removePlatform, togglePublic, updateHeadline } from "./actions";
 import { DashboardPlatformForm } from "./DashboardPlatformForm";
+import { Icon } from "../components/Icon";
 
 export default async function Dashboard() {
   const session = await currentUser();
@@ -50,7 +51,7 @@ export default async function Dashboard() {
                 {user.name.split(" ").map((w) => w[0]).join("").slice(0, 2)}
               </div>
               <div className="dp-avatar-badge" title="Authenticated Developer">
-                <span className="material-symbols-outlined">shield</span>
+                <Icon name="shield" size={14} />
               </div>
             </div>
 
@@ -73,20 +74,20 @@ export default async function Dashboard() {
 
               <h1 className="dp-name">{user.name}</h1>
               <p className="dp-headline" style={{ marginBottom: "1rem" }}>
-                Public handle: <strong>/u/{user.username}</strong> · {connectionCount} platform{connectionCount === 1 ? "" : "s"} connected
+                Public handle: <strong>/u/{user.username}</strong> · {connectionCount} {connectionCount === 1 ? "platform" : "platforms"} connected
               </p>
 
               <div className="dp-quick-actions">
                 <Link className="dp-btn dp-btn-primary" href={`/u/${user.username}`} target="_blank">
-                  <span className="material-symbols-outlined text-sm">badge</span>
+                  <Icon name="badge" size={16} />
                   Preview Public Passport
                 </Link>
                 <Link className="dp-btn dp-btn-highlight" href={`/u/${user.username}?view=recruiter`} target="_blank">
-                  <span className="material-symbols-outlined text-sm">bolt</span>
+                  <Icon name="bolt" size={16} />
                   Recruiter Quick-Scan View
                 </Link>
                 <Link className="dp-btn dp-btn-outline" href={`/u/${user.username}/ats`} target="_blank">
-                  <span className="material-symbols-outlined text-sm">description</span>
+                  <Icon name="description" size={16} />
                   Plain-Text ATS View
                 </Link>
               </div>
@@ -160,15 +161,18 @@ export default async function Dashboard() {
                 <div className="dp-card-top">
                   <div className="dp-card-title">
                     <div className="dp-platform-icon">
-                      <span className="material-symbols-outlined">
-                        {id.includes("github")
-                          ? "code"
-                          : id.includes("leetcode")
-                          ? "terminal"
-                          : id.includes("codeforces")
-                          ? "psychology"
-                          : "hub"}
-                      </span>
+                      <Icon
+                        name={
+                          id.includes("github")
+                            ? "code"
+                            : id.includes("leetcode")
+                            ? "terminal"
+                            : id.includes("codeforces")
+                            ? "psychology"
+                            : "hub"
+                        }
+                        size={18}
+                      />
                     </div>
                     <div>
                       <h3>{c.displayName}</h3>
@@ -201,9 +205,7 @@ export default async function Dashboard() {
                     {c.badges.map((b) => (
                       <div className="dp-badge-row" key={b.name}>
                         <div className="dp-badge-skill">
-                          <span className="material-symbols-outlined text-xs" style={{ color: "var(--dp-primary)" }}>
-                            workspace_premium
-                          </span>
+                          <Icon name="workspace_premium" size={14} style={{ color: "var(--ok)" }} />
                           <span>{b.name}</span>
                         </div>
                         <div className="dp-badge-meta">
@@ -277,7 +279,7 @@ export default async function Dashboard() {
                   <div className="dp-highlights-list" style={{ marginTop: ".5rem" }}>
                     {autoHighlights.map((h, i) => (
                       <div className="dp-highlight-item" key={i}>
-                        <span className="material-symbols-outlined">check_circle</span>
+                        <Icon name="check_circle" size={15} style={{ color: "var(--ok)", marginTop: "2px" }} />
                         <span>{h}</span>
                       </div>
                     ))}
@@ -287,7 +289,7 @@ export default async function Dashboard() {
                 <footer className="dp-card-foot">
                   <div className="dp-provenance-info">
                     <span className="dp-time">
-                      <span className="material-symbols-outlined text-xs">sync</span>
+                      <Icon name="sync" size={13} />
                       Synced {c.result.fetchedAt ? c.result.fetchedAt.slice(0, 10) : "Just now"}
                     </span>
                   </div>
@@ -335,7 +337,7 @@ export default async function Dashboard() {
           <DashboardPlatformForm adapters={adapterOptions} />
 
           <p className="dp-sub" style={{ fontSize: ".8rem" }}>
-            All inputs are sanitized and validated against SSRF. Live API syncs are verified with ISO-8601 timestamps.
+            All inputs are sanitized and validated against SSRF. Live API syncs are stamped <strong>Public Data</strong> with ISO-8601 timestamps until ownership is verified via OAuth; custom links are stamped <strong>Link Only</strong>.
           </p>
         </section>
       </main>

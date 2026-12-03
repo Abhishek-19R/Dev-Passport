@@ -28,7 +28,8 @@ describe("store and privacy", () => {
   });
   it("never keeps verified without ownership proof", () => {
     const r = { status: "ok" as const, stats: null, sourceUrl: "u", fetchedAt: "t", trustTier: "verified" as const };
-    expect(withoutOwnershipProof(r).trustTier).toBe("self_reported");
+    expect(withoutOwnershipProof(r).trustTier).toBe("public_unofficial");
+    expect(withoutOwnershipProof({ ...r, trustTier: "self_reported" }).trustTier).toBe("self_reported");
     expect(withoutOwnershipProof({ ...r, trustTier: "link_only" }).trustTier).toBe("link_only");
   });
 });

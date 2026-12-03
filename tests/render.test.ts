@@ -13,7 +13,7 @@ describe("screener output", () => {
     const evil = { ...p, name: "</script><script>alert(1)</script>" };
     const s = jsonLdString(evil, "https://dp.test");
     expect(s).not.toContain("</script>");
-    expect(JSON.parse(jsonLdString(p, "https://dp.test")).mainEntity.sameAs).toContain("https://github.com/octocat");
+    expect(JSON.parse(jsonLdString(p, "https://dp.test")).mainEntity.sameAs).toContain("https://github.com/asharao-dev");
   });
 });
 
