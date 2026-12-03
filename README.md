@@ -43,6 +43,7 @@ Profile data is labeled so readers know how much proof is available.
 | 🏅 **Codeforces** | Rating and accepted-problem data | Official API; submission fetch is capped |
 | 🧩 **LeetCode** | Profile statistics | Unofficial endpoint; disabled by default |
 | ⭐ **HackerRank** | Badge data | Source and permitted use require validation |
+| 🌐 **Other platforms**	| Profile URL, platform name and optional description | No dedicated integration required |
 
 > An adapter does not guarantee official support or production readiness. See [`docs/integrations.md`](docs/integrations.md).
 
