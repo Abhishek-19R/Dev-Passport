@@ -4,10 +4,19 @@ import { currentUser } from "../../auth";
 import { enabledAdapters } from "../../src/integrations/registry";
 import { describeMetrics, TIER_LABEL } from "../../src/profile/render";
 import { getOrCreateUser } from "../../src/store/store";
-import { logout, removePlatform, togglePublic, updateHeadline } from "./actions";
+import {
+  logout,
+  removePlatform,
+  resyncPlatform,
+  startOwnershipChallenge,
+  togglePublic,
+  verifyOwnershipAction,
+} from "./actions";
 import { DashboardPlatformForm } from "./DashboardPlatformForm";
+import { ProfileSettingsForm } from "./ProfileSettingsForm";
 import { Icon } from "../components/Icon";
 import { BadgeList } from "../components/BadgeList";
+import { SiteFooter } from "../components/SiteFooter";
 
 export default async function Dashboard() {
   const session = await currentUser();
@@ -20,6 +29,7 @@ export default async function Dashboard() {
   const connectionCount = Object.keys(user.connections).length;
 
   return (
+    <>
     <div className="wrap">
       {/* Navigation */}
       <nav>
@@ -91,30 +101,30 @@ export default async function Dashboard() {
                   <Icon name="description" size={16} />
                   Plain-Text ATS View
                 </Link>
+                <Link className="dp-btn dp-btn-outline" href="/jobs">
+                  <Icon name="bolt" size={16} />
+                  AI Job Matching (Soon)
+                </Link>
               </div>
             </div>
           </div>
         </header>
 
-        {/* Headline Editor */}
-        <section className="dp-proof-card" style={{ gap: ".75rem" }}>
-          <form action={updateHeadline} style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "1rem" }}>
-            <div style={{ flex: 1, minWidth: "16rem" }}>
-              <span className="dp-tag">PROFILE CUSTOMIZATION</span>
-              <h3 style={{ fontSize: "1.1rem", color: "var(--dp-text)", margin: ".2rem 0" }}>Your Professional Headline</h3>
-              <p className="dp-sub">Displayed prominently to recruiters and embedded in your ATS resume one-liner.</p>
-              <input
-                name="headline"
-                defaultValue={user.headline || "Full-stack Software Engineer"}
-                placeholder="e.g. Senior Full-Stack Engineer · Go, Rust, React, Cloud"
-                maxLength={100}
-                style={{ marginTop: ".5rem" }}
-              />
-            </div>
-            <button className="dp-btn dp-btn-primary" type="submit">
-              Update Headline
-            </button>
-          </form>
+        {/* Profile Settings Editor */}
+        <section className="dp-proof-card" style={{ gap: ".85rem" }}>
+          <div>
+            <span className="dp-tag">PROFILE CUSTOMIZATION</span>
+            <h3 style={{ fontSize: "1.1rem", color: "var(--dp-text)", margin: ".2rem 0" }}>Identity &amp; Public Passport Details</h3>
+            <p className="dp-sub">Shown on your public passport, recruiter quick-scan, and ATS resume export.</p>
+          </div>
+          <ProfileSettingsForm
+            name={user.name}
+            username={user.username}
+            headline={user.headline || "Full-stack Software Engineer"}
+            location={user.location || ""}
+            bio={user.bio || ""}
+            availability={user.availability || "open"}
+          />
         </section>
 
         {/* Visibility Setting */}
@@ -232,6 +242,14 @@ export default async function Dashboard() {
                       <Icon name="sync" size={13} />
                       Synced {c.result.fetchedAt ? c.result.fetchedAt.slice(0, 10) : "Just now"}
                     </span>
+                    {!id.startsWith("custom_") && (
+                      <form action={resyncPlatform} style={{ margin: 0 }}>
+                        <input type="hidden" name="platform" value={id} />
+                        <button className="dp-btn dp-btn-xs" title="Refresh live metrics">
+                          Re-sync
+                        </button>
+                      </form>
+                    )}
                     <a
                       href={c.result.sourceUrl}
                       target="_blank"
@@ -251,6 +269,36 @@ export default async function Dashboard() {
                     </form>
                   </div>
                 </div>
+
+                {(id === "github" || id === "leetcode") && !c.result.ownerVerified && (
+                  <div className="dp-ownership-box">
+                    {!c.result.ownershipChallenge ? (
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: ".65rem" }}>
+                        <span style={{ fontSize: ".8rem", color: "var(--muted)" }}>
+                          Prove ownership of <strong>@{c.handle}</strong> to {id === "github" ? "upgrade to Verified" : "mark Owner Verified"}.
+                        </span>
+                        <form action={startOwnershipChallenge} style={{ margin: 0 }}>
+                          <input type="hidden" name="platform" value={id} />
+                          <button className="dp-btn dp-btn-xs" type="submit">
+                            Verify Ownership
+                          </button>
+                        </form>
+                      </div>
+                    ) : (
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: ".65rem" }}>
+                        <span style={{ fontSize: ".8rem", color: "var(--ink)" }}>
+                          Add <code style={{ background: "var(--surface)", padding: "2px 6px", borderRadius: "4px", border: "1px solid var(--line)" }}>{c.result.ownershipChallenge}</code> to your {id === "github" ? "GitHub bio" : "LeetCode display name"}, then click check:
+                        </span>
+                        <form action={verifyOwnershipAction} style={{ margin: 0 }}>
+                          <input type="hidden" name="platform" value={id} />
+                          <button className="dp-btn dp-btn-primary" style={{ padding: ".32rem .75rem", fontSize: ".76rem" }} type="submit">
+                            Check &amp; Verify
+                          </button>
+                        </form>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {hasDetails && (
                   <div className="dp-dash-details">
@@ -339,5 +387,7 @@ export default async function Dashboard() {
         </section>
       </main>
     </div>
+    <SiteFooter />
+    </>
   );
 }

@@ -1,14 +1,16 @@
-import { getUserByUsername, type UserRecord } from "../store/store";
-import { getProfile, type Profile, type DifficultyBreakdown } from "./demo";
+import { getUserByUsername, listPublicUserRecords, type UserRecord } from "../store/store";
+import { allUsernames, getProfile, type Profile, type DifficultyBreakdown } from "./demo";
 
 export function toProfile(u: UserRecord): Profile {
   return {
     username: u.username,
     name: u.name,
     headline: u.headline || "Full-stack Software Engineer",
+    bio: u.bio || undefined,
+    location: u.location || undefined,
+    availability: u.availability,
     platforms: Object.values(u.connections).map((c) => {
       const metrics = c.result.stats?.metrics ?? {};
-      const lower = c.displayName.toLowerCase();
 
       // Automatically construct difficultyBreakdown if easy/medium/hard exist
       let difficultyBreakdown: DifficultyBreakdown | undefined;
@@ -34,6 +36,7 @@ export function toProfile(u: UserRecord): Profile {
         handle: c.handle,
         url: c.result.sourceUrl,
         tier: c.result.trustTier,
+        ownerVerified: c.result.ownerVerified,
         metrics,
         fetchedAt: c.result.fetchedAt,
         difficultyBreakdown,
@@ -51,4 +54,13 @@ export async function loadProfile(username: string): Promise<Profile | null> {
   if (demo) return demo;
   const u = await getUserByUsername(username);
   return u?.isPublic ? toProfile(u) : null;
+}
+
+/** Lists all public profiles (illustrative demo + opted-in users) with no internal ids. */
+export async function listPublicProfiles(): Promise<Profile[]> {
+  const demos = allUsernames()
+    .map((u) => getProfile(u))
+    .filter((p): p is Profile => p !== null);
+  const users = (await listPublicUserRecords()).map(toProfile);
+  return [...demos, ...users];
 }

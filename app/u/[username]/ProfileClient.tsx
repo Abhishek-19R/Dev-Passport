@@ -137,10 +137,25 @@ ATS Screener Plaintext: ${origin}/u/${profile.username}/ats`;
                   {summary.verifiedCount} of {summary.total} verified
                 </span>
               )}
+              {profile.availability && profile.availability !== "not_looking" && (
+                <span className="dp-status-pill" style={{ background: "var(--accent-soft)", color: "var(--accent)", borderColor: "#bfdbfe" }}>
+                  {profile.availability === "open" ? "Open to roles" : "Open to select roles"}
+                </span>
+              )}
+              {profile.location && (
+                <span className="dp-protocol-tag" style={{ textTransform: "none", letterSpacing: 0 }}>
+                  · {profile.location}
+                </span>
+              )}
             </div>
 
             <h1 className="dp-name">{profile.name}</h1>
             <p className="dp-headline">{profile.headline}</p>
+            {profile.bio && (
+              <p className="dp-sub" style={{ marginBottom: "1rem", maxWidth: "46rem" }}>
+                {profile.bio}
+              </p>
+            )}
 
             <div className="dp-quick-actions">
               <button
@@ -226,7 +241,14 @@ ATS Screener Plaintext: ${origin}/u/${profile.username}/ats`;
                       )}
                     </td>
                     <td>
-                      <span className={`stamp ${e.tier}`}>{TIER_LABEL[e.tier]}</span>
+                      <div style={{ display: "flex", alignItems: "center", gap: ".4rem", flexWrap: "wrap" }}>
+                    {e.ownerVerified && e.tier !== "verified" && (
+                      <span className="stamp verified" title="Account ownership proven via challenge code">
+                        Owner proven
+                      </span>
+                    )}
+                    <span className={`stamp ${e.tier}`}>{TIER_LABEL[e.tier]}</span>
+                  </div>
                     </td>
                     <td className="dp-time-cell">
                       <time dateTime={e.fetchedAt}>{formatDate(e.fetchedAt)}</time>
@@ -388,7 +410,14 @@ ATS Screener Plaintext: ${origin}/u/${profile.username}/ats`;
                     </div>
                   </div>
 
-                  <span className={`stamp ${e.tier}`}>{TIER_LABEL[e.tier]}</span>
+                  <div style={{ display: "flex", alignItems: "center", gap: ".4rem", flexWrap: "wrap" }}>
+                    {e.ownerVerified && e.tier !== "verified" && (
+                      <span className="stamp verified" title="Account ownership proven via challenge code">
+                        Owner proven
+                      </span>
+                    )}
+                    <span className={`stamp ${e.tier}`}>{TIER_LABEL[e.tier]}</span>
+                  </div>
                 </div>
 
                 {describeMetrics(e) ? (

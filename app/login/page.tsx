@@ -2,11 +2,13 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { auth, devLoginEnabled, signIn } from "../../auth";
 import { Icon } from "../components/Icon";
+import { SiteFooter } from "../components/SiteFooter";
 
 export default async function Login() {
   if (await auth()) redirect("/dashboard");
   const googleReady = !!process.env.AUTH_GOOGLE_ID && !!process.env.AUTH_GOOGLE_SECRET;
   return (
+    <>
     <div className="wrap">
       <nav>
         <Link className="brand" href="/">
@@ -87,5 +89,7 @@ export default async function Login() {
         </div>
       </main>
     </div>
+    <SiteFooter />
+    </>
   );
 }

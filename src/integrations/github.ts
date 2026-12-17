@@ -1,7 +1,7 @@
 import { AdapterError, type PlatformAdapter } from "./adapter";
 
 const HANDLE_RE = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37})$/;
-interface GhUser { public_repos?: number; followers?: number; following?: number }
+interface GhUser { public_repos?: number; followers?: number; following?: number; bio?: string | null; name?: string | null }
 
 export const github: PlatformAdapter = {
   id: "github",
@@ -63,6 +63,9 @@ export const github: PlatformAdapter = {
       // Non-fatal if repos endpoint fails or is not mocked in tests
     }
 
-    return { metrics, partial: false, languages };
+    const hintParts = [u.name, u.bio].filter((x): x is string => typeof x === "string" && x.trim().length > 0);
+    const ownerHint = hintParts.length > 0 ? hintParts.join(" · ").slice(0, 200) : undefined;
+
+    return { metrics, partial: false, languages, ownerHint };
   },
 };

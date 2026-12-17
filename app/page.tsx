@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { getProfile } from "../src/profile/demo";
 import { atsText, describeMetrics, TIER_LABEL } from "../src/profile/render";
 import { getBaseUrl } from "../src/lib/url";
+import { SiteFooter } from "./components/SiteFooter";
 
 const TIERS = [
   ["verified", "Proven through official login or API. Strongest signal."],
@@ -16,10 +17,13 @@ export default async function Home() {
   const p = getProfile("asha-rao")!;
 
   return (
+    <>
     <div className="wrap">
       <nav>
         <Link className="brand" href="/"><i>DP</i>Developer Passport</Link>
-        <div style={{ display: "flex", gap: ".6rem", alignItems: "center" }}>
+        <div style={{ display: "flex", gap: ".6rem", alignItems: "center", flexWrap: "wrap" }}>
+          <Link className="btn-link" href="/jobs">AI Job Match</Link>
+          <Link className="btn-link" href="/recruiter">For Recruiters</Link>
           <Link className="btn alt" href="/u/asha-rao">Sample passport</Link>
           <Link className="btn" href="/login">Sign in / Dashboard →</Link>
         </div>
@@ -67,7 +71,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="s">
+        <section className="s" id="trust-tiers">
           <span className="eyebrow">One profile, two audiences</span>
           <h2>Rich for people. Plain for machines.</h2>
           <div className="grid c2">
@@ -108,7 +112,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="s">
+        <section className="s" id="trust-tiers">
           <span className="eyebrow">Trust, made visible</span>
           <h2>Four stamps. No guessing.</h2>
           <div className="stamp-strip">
@@ -121,7 +125,7 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="s">
+        <section className="s" id="trust-tiers">
           <span className="eyebrow">How it works</span>
           <h2>From accounts to one link.</h2>
           <div className="steps-row">
@@ -142,16 +146,29 @@ export default async function Home() {
             </div>
           </div>
         </section>
-      </main>
 
-      <footer className="landing-footer">
-        <span>Developer Passport · Sample profile uses illustrative data alongside live account sync.</span>
-        <div className="landing-footer-links">
-          <Link href="/u/asha-rao">Sample passport</Link>
-          <Link href="/u/asha-rao/ats">ATS view</Link>
-          <Link href="/login">Sign in</Link>
-        </div>
-      </footer>
+        <section className="s">
+          <div className="dp-feature-banner">
+            <div>
+              <div style={{ display: "flex", alignItems: "center", gap: ".5rem", flexWrap: "wrap", marginBottom: ".35rem" }}>
+                <span className="eyebrow" style={{ marginBottom: 0 }}>Roadmap · AI Career Layer</span>
+                <span className="stamp public_unofficial">Coming Soon</span>
+              </div>
+              <h2 style={{ fontSize: "clamp(1.35rem, 3vw, 1.85rem)", margin: "0 0 .45rem" }}>
+                AI Job Matching from your verified profile
+              </h2>
+              <p className="dp-sub" style={{ maxWidth: "42rem" }}>
+                Soon, developers with a connected Passport will be able to match their verified languages, problem-solving depth, and freelance/OSS track record against open roles across job boards — with direct apply links.
+              </p>
+            </div>
+            <Link className="btn alt" href="/jobs">
+              Preview AI Job Match →
+            </Link>
+          </div>
+        </section>
+      </main>
     </div>
+    <SiteFooter />
+    </>
   );
 }

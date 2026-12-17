@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { addPlatform } from "./actions";
+import React, { useActionState, useState } from "react";
+import { addPlatformAction, type ActionState } from "./actions";
 import { Icon } from "../components/Icon";
 
 interface AdapterOption {
@@ -9,16 +9,30 @@ interface AdapterOption {
   displayName: string;
 }
 
+const INITIAL: ActionState = {};
+
 export function DashboardPlatformForm({ adapters }: { adapters: AdapterOption[] }) {
   const [selectedPlatform, setSelectedPlatform] = useState<string>(adapters[0]?.id || "github");
+  const [state, formAction, pending] = useActionState(addPlatformAction, INITIAL);
 
   const isCustom = selectedPlatform === "custom";
   const isHackerRank = selectedPlatform === "hackerrank";
 
   return (
-    <form action={addPlatform} style={{ display: "grid", gap: "1rem" }}>
+    <form action={formAction} style={{ display: "grid", gap: "1rem" }}>
+      {state.error && (
+        <div className="dp-alert dp-alert-error" role="alert">
+          {state.error}
+        </div>
+      )}
+      {state.ok && state.message && (
+        <div className="dp-alert dp-alert-ok" role="status">
+          <Icon name="check_circle" size={15} />
+          <span>{state.message}</span>
+        </div>
+      )}
+
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "1rem" }}>
-        {/* Platform Selector */}
         <div>
           <label style={{ fontSize: ".75rem", fontFamily: "var(--dp-font-mono)", color: "var(--dp-text-muted)", display: "block", marginBottom: ".3rem" }}>
             SELECT PLATFORM
@@ -33,11 +47,10 @@ export function DashboardPlatformForm({ adapters }: { adapters: AdapterOption[] 
                 {a.displayName} (Auto-sync)
               </option>
             ))}
-            <option value="custom">⚡ Custom Platform (Upwork, Kaggle, Portfolio, etc.)</option>
+            <option value="custom">Custom Platform (Upwork, Kaggle, Portfolio, etc.)</option>
           </select>
         </div>
 
-        {/* If Custom Platform: Custom Name */}
         {isCustom && (
           <div>
             <label style={{ fontSize: ".75rem", fontFamily: "var(--dp-font-mono)", color: "var(--dp-text-muted)", display: "block", marginBottom: ".3rem" }}>
@@ -52,7 +65,6 @@ export function DashboardPlatformForm({ adapters }: { adapters: AdapterOption[] 
           </div>
         )}
 
-        {/* If Custom Platform: Custom URL */}
         {isCustom && (
           <div>
             <label style={{ fontSize: ".75rem", fontFamily: "var(--dp-font-mono)", color: "var(--dp-text-muted)", display: "block", marginBottom: ".3rem" }}>
@@ -67,7 +79,6 @@ export function DashboardPlatformForm({ adapters }: { adapters: AdapterOption[] 
           </div>
         )}
 
-        {/* Username / Handle */}
         <div>
           <label style={{ fontSize: ".75rem", fontFamily: "var(--dp-font-mono)", color: "var(--dp-text-muted)", display: "block", marginBottom: ".3rem" }}>
             {isCustom ? "DISPLAY HANDLE" : "USERNAME / HANDLE"}
@@ -75,20 +86,19 @@ export function DashboardPlatformForm({ adapters }: { adapters: AdapterOption[] 
           <input
             name="handle"
             required
-            placeholder={isCustom ? "e.g. asharao-dev" : "e.g. asharao-dev"}
+            placeholder="e.g. asharao-dev"
             maxLength={40}
           />
         </div>
 
-        {/* HackerRank 5-Star Language Badges */}
         {isHackerRank && (
           <div style={{ gridColumn: "1 / -1", background: "var(--dp-surface-2)", padding: "1rem", borderRadius: "0.6rem", border: "1px solid var(--dp-border)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: ".6rem", flexWrap: "wrap", gap: ".5rem" }}>
               <label style={{ fontSize: ".75rem", fontFamily: "var(--dp-font-mono)", color: "var(--dp-primary)", fontWeight: 700, letterSpacing: ".05em" }}>
-                ★ HACKERRANK 5-STAR (GOLD) LANGUAGE BADGES
+                HACKERRANK 5-STAR (GOLD) LANGUAGE BADGES (FALLBACK)
               </label>
               <span style={{ fontSize: ".72rem", color: "var(--dp-text-muted)", fontFamily: "var(--dp-font-mono)" }}>
-                Select all languages where you earned 5 Stars (Gold)
+                Used only if live badge sync returns empty
               </span>
             </div>
 
@@ -102,7 +112,7 @@ export function DashboardPlatformForm({ adapters }: { adapters: AdapterOption[] 
                     gap: ".4rem",
                     padding: ".35rem .75rem",
                     borderRadius: "999px",
-                    background: "var(--dp-surface-3)",
+                    background: "var(--dp-surface-1)",
                     border: "1px solid var(--dp-border)",
                     cursor: "pointer",
                     fontFamily: "var(--dp-font-mono)",
@@ -115,9 +125,8 @@ export function DashboardPlatformForm({ adapters }: { adapters: AdapterOption[] 
                     name="hrLanguage"
                     value={lang}
                     defaultChecked={lang === "Python" || lang === "C++"}
-                    style={{ accentColor: "var(--dp-primary)" }}
                   />
-                  <span>{lang} (5★)</span>
+                  <span>{lang}</span>
                 </label>
               ))}
             </div>
@@ -136,7 +145,6 @@ export function DashboardPlatformForm({ adapters }: { adapters: AdapterOption[] 
           </div>
         )}
 
-        {/* Custom Highlight */}
         {isCustom && (
           <div style={{ gridColumn: "1 / -1" }}>
             <label style={{ fontSize: ".75rem", fontFamily: "var(--dp-font-mono)", color: "var(--dp-text-muted)", display: "block", marginBottom: ".3rem" }}>
@@ -152,12 +160,11 @@ export function DashboardPlatformForm({ adapters }: { adapters: AdapterOption[] 
       </div>
 
       <div style={{ display: "flex", justifyContent: "flex-end", marginTop: ".4rem" }}>
-        <button className="dp-btn dp-btn-primary" style={{ padding: ".7rem 1.4rem" }} type="submit">
+        <button className="dp-btn dp-btn-primary" style={{ padding: ".65rem 1.3rem" }} type="submit" disabled={pending}>
           <Icon name="add_circle" size={16} />
-          {isCustom ? "Add Custom Platform" : "Add & Sync Platform"}
+          {pending ? "Syncing..." : isCustom ? "Add Custom Platform" : "Add & Sync Platform"}
         </button>
       </div>
     </form>
   );
 }
-

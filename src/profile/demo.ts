@@ -19,11 +19,14 @@ export interface SkillBadge {
   label?: string;
 }
 
+export type AvailabilityStatus = "open" | "selective" | "not_looking";
+
 export interface PlatformEntry {
   platform: string;
   handle: string;
   url: string;
   tier: TrustTier;
+  ownerVerified?: boolean;
   metrics: Record<string, number>;
   fetchedAt: string;
   difficultyBreakdown?: DifficultyBreakdown;
@@ -36,6 +39,9 @@ export interface Profile {
   username: string;
   name: string;
   headline: string;
+  bio?: string;
+  location?: string;
+  availability?: AvailabilityStatus;
   platforms: PlatformEntry[];
 }
 
@@ -45,6 +51,9 @@ const DEMO: Profile[] = [
     username: "asha-rao",
     name: "Asha Rao",
     headline: "Senior Full-Stack & Systems Engineer",
+    bio: "Distributed systems and backend engineer focused on consensus protocols, high-throughput Go/C++ services, and developer tooling.",
+    location: "Bengaluru · Remote",
+    availability: "open",
     platforms: [
       {
         platform: "GitHub",

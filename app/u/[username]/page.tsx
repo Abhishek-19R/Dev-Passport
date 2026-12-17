@@ -54,6 +54,9 @@ export default async function ProfilePage({ params, searchParams }: Props) {
           <i>DP</i>Developer Passport
         </Link>
         <div style={{ display: "flex", gap: ".55rem", alignItems: "center" }}>
+          <Link className="btn-link" href="/recruiter">
+            Recruiter compare
+          </Link>
           <Link className="btn alt" href={`/u/${p.username}/ats`}>
             Plain-text ATS
           </Link>

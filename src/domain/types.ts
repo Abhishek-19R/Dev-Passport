@@ -38,5 +38,9 @@ export interface SyncResult {
   sourceUrl: string;
   fetchedAt: string; // ISO 8601
   trustTier: TrustTier;
+  /** Optional one-time challenge code for proving account ownership */
+  ownershipChallenge?: string;
+  /** True once ownership of this handle has been proven via OAuth or challenge */
+  ownerVerified?: boolean;
   error?: string;
 }
